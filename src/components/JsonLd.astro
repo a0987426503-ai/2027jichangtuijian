@@ -1,0 +1,103 @@
+---
+import { SITE } from "../lib/catalog.ts";
+import type { BreadcrumbItem } from "../types/seo.ts";
+
+interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  pageSchemas?: Array<Record<string, unknown>>;
+  includeBaseGraph?: boolean;
+}
+
+const {
+  breadcrumbs = [],
+  pageSchemas = [],
+  includeBaseGraph = true,
+} = Astro.props;
+
+function sanitizeSchema(input: unknown): unknown {
+  if (Array.isArray(input)) {
+    return input.map((item) => sanitizeSchema(item));
+  }
+  if (input && typeof input === "object") {
+    const record = input as Record<string, unknown>;
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(record)) {
+      // Honesty rule: forbid AggregateRating and numeric Review ratings when no real user reviews exist
+      if (key === "aggregateRating" || key === "reviewRating") {
+        continue;
+      }
+      if (key === "review" || key === "reviews") {
+        continue;
+      }
+      cleaned[key] = sanitizeSchema(value);
+    }
+    return cleaned;
+  }
+  return input;
+}
+
+function toAbsoluteUrl(pathOrUrl: string): string {
+  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
+    return pathOrUrl;
+  }
+  const base = SITE.domain.replace(/\/$/, "");
+  const normalizedPath = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${base}${normalizedPath}`;
+}
+
+const graph: Array<Record<string, unknown>> = [];
+
+if (includeBaseGraph) {
+  graph.push({
+    "@type": "Organization",
+    "@id": `${SITE.domain}/#organization`,
+    name: SITE.site_name,
+    url: `${SITE.domain}/`,
+    description: SITE.persona_summary,
+  });
+
+  graph.push({
+    "@type": "WebSite",
+    "@id": `${SITE.domain}/#website`,
+    url: `${SITE.domain}/`,
+    name: SITE.site_name,
+    inLanguage: "zh-CN",
+    publisher: { "@id": `${SITE.domain}/#organization` },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE.domain}/search/?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: crumb.name,
+      item: toAbsoluteUrl(crumb.url),
+    })),
+  });
+}
+
+for (const schema of pageSchemas) {
+  const typeVal = String(schema["@type"] ?? "");
+  if (typeVal === "AggregateRating" || typeVal === "Review") {
+    continue;
+  }
+  graph.push(sanitizeSchema(schema) as Record<string, unknown>);
+}
+
+const jsonLdPayload = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": graph,
+}).replace(/</g, "\\u003c");
+---
+
+<script type="application/ld+json" set:html={jsonLdPayload} />

@@ -1,0 +1,26 @@
+---
+import { linkifyFirstBrandMentions } from "../lib/catalog.ts";
+
+interface Props {
+  text: string;
+  seenSlugs?: Set<string>;
+}
+
+const { text, seenSlugs = new Set<string>() } = Astro.props;
+const segments = linkifyFirstBrandMentions(text, seenSlugs);
+---
+
+{
+  segments.map((seg) =>
+    seg.brandSlug ? (
+      <a
+        href={`/reviews/${seg.brandSlug}/`}
+        class="font-semibold text-[#C2410C] underline decoration-[#C2410C]/40 underline-offset-4 hover:text-[#9A3412]"
+      >
+        {seg.text}
+      </a>
+    ) : (
+      seg.text
+    )
+  )
+}

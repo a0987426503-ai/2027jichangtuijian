@@ -1,0 +1,507 @@
+[
+  {
+    "slug": "clash-verge-guide-2027",
+    "channel": "clients",
+    "title": "Clash Verge 机场推荐与订阅配置指南 2027：内核切换与分流成本控制",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "clash-verge-rev",
+    "difficulty": "beginner",
+    "estimated_minutes": 10,
+    "target_keywords": ["Clash Verge 机场推荐 2027", "Clash 推荐 2027", "Mihomo 内核订阅 2027"],
+    "summary": "针对 2027 年 Windows 与 macOS 桌面端主流 Clash Verge Rev 用户，拆解 Mihomo 内核对 VLESS 与 Trojan 协议的兼容要点、多订阅持仓成本核算与分流省流配置方案。",
+    "conclusion": "2027 年桌面端使用 Clash Verge 必须确认内核处于 Mihomo（原 Clash.Meta）分支，才能完整导入环球梯、大佬云、云界线、灵动云等主流 VLESS 或 VLESS/Trojan 双协议机场订阅；在持仓成本控制上，建议把后台自动测速间隔拉长或改用手动分组，避免 50GB～60GB 轻量年付配额或一次性不限时流量包被无效探测持续消耗。",
+    "sections": [
+      {
+        "heading": "一、内核切换核验：为什么 2027 年不能再用旧版 Clash 内核",
+        "paragraphs": [
+          "在全库收录的 20 家机场品牌中，已明确披露协议栈的 19 家品牌里有 18 家支持 VLESS，仅极连云披露为纯 Trojan（月付 9.9 元起 60GB），而灵动云与浪网同时支持 VLESS 与 Trojan 双协议。早年停止维护的原版 Clash 内核无法解析 VLESS 节点，如果用户在 Clash Verge 设置里误选旧内核，导入订阅后会出现节点列表为空或全部显示超时。",
+          "切换到 Mihomo 内核后，VLESS 与 Trojan 节点均能被原生识别。在采购前先通过低门槛月付试错非常关键：例如环球梯月付 19 元 120GB（公开优惠码 HQ66，年付 96 元/年提供 60GB/月折合 8 元/月）、大佬云月付 19.99 元 100GB（优惠码 dly888）、光年梯入门月付 18 元 110GB（优惠码 GNT80，年付 89 元/年提供 50GB/月），均适合在 Clash Verge 中先做一周期本地宽带连通性验证。"
+        ]
+      },
+      {
+        "heading": "二、多订阅持仓与带宽损耗精算",
+        "paragraphs": [
+          "桌面端是最容易发生流量静默流失的环境：系统自动更新、容器镜像拉取、网盘同步以及 Clash Verge 默认开启的定时节点测速都会叠加消耗配额。假设你持有 60GB/月的 96 元标准年付套餐（单 GB 成本约 0.1333 元），若每天在后台无节制对数十个节点做高频 url-test 测速，每月额外白白流失数 GB 流量，相当于变相抬高单 GB 持有成本。",
+          "更合理的精算持仓方式是采用“主用循环年付 + 备用不限时包”双订阅架构：主力分组挂载速界（年付 90 元/年提供 70GB/月，循环单价低至 0.1071 元/GB）或云界线（月付 22 元 150GB、年付 96 元/年，优惠码 yjx888），备用分组挂载梯子云（169 元 120GB 起一次性不限时包）或隐形人（229 元 160GB 起不限时包）。在 Clash Verge 中将不限时分组策略设为 select 手动切换，即可做到平时零后台损耗、主力故障时秒切兜底。"
+        ]
+      },
+      {
+        "heading": "三、系统代理与 TUN 模式的成本与兼容性边界",
+        "paragraphs": [
+          "普通浏览器检索、文档查阅与网页端 AI 工具，使用 Clash Verge 的“系统代理”模式配合绕过大陆 IP 规则即可，CPU 与内存占用更低，也不会劫持局域网打印机或内网数据库。只有当命令行工具、容器构建或游戏客户端不遵循系统代理环境变量时，才建议临时开启 TUN 模式，并在完成高频拉取后核对面板剩余配额。"
+        ]
+      }
+    ],
+    "steps": [
+      "打开 Clash Verge Rev 设置页，确认核心版本已切换至 Mihomo 最新稳定内核，确保完整支持 VLESS 与 Trojan。",
+      "进入“订阅”页面，粘贴从已购机场官网面板复制的原始订阅链接，启用“按需更新”或将自动更新周期设为 24 小时以上。",
+      "在配置模板或覆写规则（Merge / Script）中，将国内常用网盘、系统更新域名及局域网段强制指定为 DIRECT 直连。",
+      "将节点自动测速（url-test）间隔调整至 600 秒以上，若挂载了飞V或梯子云的不限时流量包，务必将其分组改为 manual select。",
+      "首次采购建议先买 1 个月周期（如环球梯 19 元或可信云 15 元），连续在晚高峰观察一周后再决定是否切换 89～96 元年付档。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "核对官网订阅是否处于有效周期内，尤其区分 70GB/年整年总量与 60GB/月重置口径。" },
+      { "layer": "2. 订阅", "check": "确认订阅链接未在微信/QQ 内置浏览器中被转码或截断，更新后检查已用与总量字段。" },
+      { "layer": "3. 节点", "check": "确认 Mihomo 内核已开启并显示 VLESS/Trojan 节点，排查单个入口节点临时维护。" },
+      { "layer": "4. 本机", "check": "核对系统时钟误差不超过 30 秒，排除第三方杀毒或防火墙拦截 TUN 虚拟网卡。" },
+      { "layer": "5. 本地网络", "check": "关闭同时开启的其他 VPN 或系统代理扩展，对比家庭宽带与手机热点差异。" },
+      { "layer": "6. 服务商", "check": "查看官网通知或提交工单，必要时切入备用不限时流量包保持业务不断流。" }
+    ],
+    "pitfalls": [
+      "把整年总量包（如灵动云 99 元 70GB/年、暮光加速 109 元 70GB/年）当作每月 70GB 在桌面端高强度更新镜像，导致首月耗尽全年额度。",
+      "同时在浏览器里开启多个代理扩展与 Clash Verge TUN 模式，造成环路死锁或虚假断网。",
+      "未剔除高频测速组，让不限时备用包在夜间持续产生探测流量。"
+    ],
+    "faqs": [
+      {
+        "q": "2027 年用 Clash Verge 应该优先选 VLESS 还是 Trojan 机场？",
+        "a": "只要切换至 Mihomo 内核，VLESS 与 Trojan 均可流畅支持。全库如环球梯、大佬云、云界线、神行加速、榴莲云、闪电鼠均采用 IEPL + VLESS 组合，灵动云与浪网支持 VLESS/Trojan 双协议，可优先根据月付门槛与年付折算单价挑选。"
+      },
+      {
+        "q": "为什么不直接按“延迟毫秒数”在文章里排定第一名？",
+        "a": "不同省市宽带运营商到同一跨境入口的路由差异极大，本站严守客观原则不做主观延迟跑分，推荐利用 9.9～20 元首月试错亲自验证本地晚高峰。"
+      },
+      {
+        "q": "Clash Verge 挂载两家订阅会双倍扣流量吗？",
+        "a": "不会对单次请求双倍扣费，但若两个订阅都开启高频自动测速则各自消耗少量探测流量，关闭备用组自动测速即可避免。"
+      }
+    ],
+    "related_topic_slugs": ["iepl", "annual", "budget"],
+    "related_brand_slugs": ["huanqiuti", "dalaoyun", "yunjixiexian", "sujie"]
+  },
+  {
+    "slug": "shadowrocket-guide-2027",
+    "channel": "clients",
+    "title": "Shadowrocket 机场推荐 2027：iOS 小火箭订阅导入与省流分流规则",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "shadowrocket",
+    "difficulty": "beginner",
+    "estimated_minutes": 8,
+    "target_keywords": ["Shadowrocket 机场推荐 2027", "小火箭机场推荐", "iOS 梯子推荐 2027"],
+    "summary": "面向 iPhone 与 iPad 上的 Shadowrocket（小火箭）用户，讲解如何看懂订阅余量头信息、用 iOS 分流配置压低移动蜂窝与轻量年付的流量浪费，并结合价格梯度给出稳妥双持方案。",
+    "conclusion": "Shadowrocket 在 2027 年依然是苹果移动端最直观的账本核对工具，原生兼容全库 VLESS 与 Trojan 协议。对于每月仅消耗 45GB～80GB 的 iOS 用户，最划算的持仓方案是用梯子云（89 元/年 60GB/月，折合 7.42 元/月）或光年梯（89 元/年 50GB/月）作为主力年付，同时把“打开时更新”和后台大文件同步限制在直连规则内。",
+    "sections": [
+      {
+        "heading": "一、iOS 端流量账本特性：为何移动设备容易悄悄跑满轻量年付",
+        "paragraphs": [
+          "手机端与电脑端最大的区别在于后台自动行为密集：iCloud 照片备份、App Store 自动更新、短视频预加载以及应用内嵌广告追踪，如果全部误走代理通道，很容易把 50GB/月（如光年梯 89 元年付）或 45GB/月（如边缘节点 98 元年付）在半个月内消耗殆尽。虽然在网页账单里 89 元/年折合每月仅 7.42 元、单 GB 成本低至 0.1236～0.1483 元，但一旦超额断流就会被迫额外加购流量包。",
+          "在 Shadowrocket 中启用分流配置（Config）是最直接的止损手段：通过将国内 CDN、苹果更新服务器、云盘与本地运营商域名显式设为 DIRECT，仅让真正需要跨境访问的学术检索、AI 工具或流媒体流量走代理节点，往往能把月度有效代理消耗压缩 40% 以上。"
+        ]
+      },
+      {
+        "heading": "二、如何筛选适配小火箭的高性价比订阅",
+        "paragraphs": [
+          "在 2027 年的 20 家品牌中，全部已公开协议的品牌（VLESS 与 Trojan）均可由新版 Shadowrocket 直接订阅解析。初次在 iPhone 上做验证，优先选择月付门槛在 9.9～20 元的标的：例如极连云轻量月付 9.9 元 60GB（Trojan 协议，优惠码 ji8888）、可信云月付小包 15 元 60GB（IPLC/IEPL+VLESS，优惠码 kkk333）、速界体验月付 15 元 50GB（IEPL+VLESS，优惠码 sss1111）以及环球梯月付 19 元 120GB（优惠码 HQ66）。",
+          "如果你经常出差且不希望在某天突然遇到主力机场例行维护，可以在小火箭订阅列表里常备第二条备用订阅：例如隐形人（229 元 160GB 起一次性不限时包）或飞V（189 元 130GB 起一次性不限时包）。由于小火箭同一时间只连接你选中的单个节点（不会像部分桌面自动测速组那样持续轮询备用组），备用不限时包几乎不会产生任何额外闲置消耗。"
+        ]
+      },
+      {
+        "heading": "三、订阅余量核对与按月重置/整年总量的区分提醒",
+        "paragraphs": [
+          "Shadowrocket 在节点分组上方会直接读取服务器返回的 subscription-userinfo 响应头，显示“已用 / 总量 / 到期时间”。需要特别留意的是：灵动云 99 元/年（70GB/年）与暮光加速 109 元/年（70GB/年）属于整年总量包（per_year），小火箭面板展示的总量是全年 70GB 而非每月 70GB；而神行加速、榴莲云、闪电鼠等 96 元/年套餐则属于每月重置 60GB（per_month）。采购前务必核对清楚，避免误判可用余量。"
+        ]
+      }
+    ],
+    "steps": [
+      "在 App Store 确认已更新至支持 VLESS 与 Trojan 最新规格的 Shadowrocket 版本。",
+      "点击右上角“+”选择类型 Subscribe，粘贴从官网个人中心复制的订阅 URL 并保存。",
+      "进入底部“配置”标签页，选定包含“绕过大陆及私有地址”的分流规则，将 Apple 服务、国内视频与网盘走 DIRECT。",
+      "关闭“连通性测试”的自动高频后台刷新，日常仅在切换 Wi-Fi/5G 时手动点击一次节点测试。",
+      "每月固定日期检查订阅下方剩余流量数字，验证实际消耗是否符合所购月付或年付预算模型。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "确认 Apple ID 与官网账号状态正常，区分整年总量包与按月重置年付。" },
+      { "layer": "2. 订阅", "check": "在 Shadowrocket 左滑订阅条目点击“更新”，确认返回最新节点与流量头。" },
+      { "layer": "3. 节点", "check": "尝试切换不同跨境落地节点，排除单一落地 IP 触发平台风控。" },
+      { "layer": "4. 本机", "check": "检查 iOS 系统“设置 -> 通用 -> 日期与时间”是否开启自动设置，避免 TLS 握手失败。" },
+      { "layer": "5. 本地网络", "check": "在蜂窝移动数据与家庭 Wi-Fi 间切换测试，关闭 iOS 系统自带的冲突 VPN 描述文件。" },
+      { "layer": "6. 服务商", "check": "查看服务商最新订阅域公告，若主力维护则临时切至备用不限时订阅。" }
+    ],
+    "pitfalls": [
+      "将全局路由设为 Proxy（全局代理），导致国内刷高清视频把 50GB～60GB 轻量年付套餐迅速耗光。",
+      "在 iOS 后台开启无限重试或高频测速，增加手机耗电与无谓探测流量。",
+      "复制了浏览器地址栏的官网登录页链接而非专门的 Subscribe 订阅链接，导致导入报错。"
+    ],
+    "faqs": [
+      {
+        "q": "小火箭买哪家的年付最省钱？",
+        "a": "按 SSOT 公开数据核算，梯子云 89 元/年（60GB/月）与光年梯 89 元/年（50GB/月）折合月均仅 ¥7.42/月，速界 90 元/年（70GB/月）折合 ¥7.50/月且单 GB 低至 ¥0.1071。建议先用各自月付档试错一周后再买年付。"
+      },
+      {
+        "q": "小火箭提示“未找到有效节点”怎么办？",
+        "a": "先确认浏览器能正常打开该订阅链接（无屏蔽拦截），再确认节点协议（如 VLESS 或 Trojan）是否被当前版本 Shadowrocket 完整支持。"
+      },
+      {
+        "q": "为什么不建议把快狸按 50GB 来估算小火箭月用量？",
+        "a": "快狸公开口径为 30~50GB 浮动区间，精算账本统一按保守下限 30GB 入账，预留足够余量才不会月初断流。"
+      }
+    ],
+    "related_topic_slugs": ["annual", "budget", "non-expiring"],
+    "related_brand_slugs": ["tiziyun", "guangnianti", "sujie", "yinxingren"]
+  },
+  {
+    "slug": "v2rayn-windows-guide-2027",
+    "channel": "clients",
+    "title": "v2rayN 机场推荐 2027：Windows 电脑端 VLESS/Trojan 节点筛选与配置",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "v2rayn",
+    "difficulty": "intermediate",
+    "estimated_minutes": 12,
+    "target_keywords": ["v2rayN 机场推荐 2027", "Windows 机场推荐", "VLESS 协议机场推荐 2027"],
+    "summary": "针对 Windows 桌面端科研、开发与大模型调试用户，讲解 v2rayN 核心选型（Xray-core / sing-box）、高配大流量月付套餐对比与终端代理配置技巧。",
+    "conclusion": "2027 年 Windows 上运行 v2rayN 兼具轻量化与双内核切换优势，全库 18 家 VLESS 品牌与 3 家支持 Trojan 的品牌均可顺畅导入。针对高频开发镜像与大流量场景，可重点关注飞V（50 元 380GB / 110 元 800GB）、隐形人（48 元 360GB）与暮光加速（40 元 300GB）的高配月付档，单 GB 边际成本低至 0.1316～0.1375 元。",
+    "sections": [
+      {
+        "heading": "一、v2rayN 核心架构优势与协议匹配度",
+        "paragraphs": [
+          "相比专注规则集分流的工具，v2rayN 在 Windows 上长期被开发者偏爱的原因在于其原生整合了 Xray-core 与 sing-box 两大底层内核，对 VLESS 协议的各类传输封装及 Trojan 协议的兼容性都处于第一梯队。全库收录的环球梯、大佬云、云界线、神行加速、榴莲云、闪电鼠、可信云、速界等均以 VLESS 为核心协议，而极连云采用 Trojan，灵动云与浪网提供 VLESS/Trojan 双栈。",
+          "在 v2rayN 中，用户可以直接按节点分组名称筛选地区，并一键复制带本地 HTTP/SOCKS 端口（默认 10808/10809）的终端环境变量命令，方便 Git、npm、pip 或 Docker 等命令行工具按需走代理，而不干扰国内办公软件连接。"
+        ]
+      },
+      {
+        "heading": "二、Windows 高频开发的流量成本精算：月付大流量 vs 年付小包",
+        "paragraphs": [
+          "Windows 开发机一旦涉及拉取海外开源仓库、容器基础镜像或高频调用多媒体工具，单月流量很容易突破 150GB。如果此时套用 60GB/月的标准年付包，月中就会遇到配额告急。从单 GB 边际成本精算：飞V 进阶月付 50 元 380GB 折合 0.1316 元/GB，高端 110 元 800GB 折合 0.1375 元/GB；隐形人黄金月付 48 元 360GB 与暮光加速标准月付 40 元 300GB 同样折合 0.1333 元/GB；光速云进阶月付 28 元 200GB 折合 0.1400 元/GB（注意光速云暂无公开优惠码）。",
+          "相反，如果你仅在电脑上检索技术文档和网页交互，月消耗在 50GB 以内，则完全没必要购买高价大流量档，先用云界线 22 元 150GB（单 GB 0.1467 元）或神行加速 23 元 120GB 验证一周，再切至 96 元/年（60GB/月）即可把年支出控制在百元以内。"
+        ]
+      },
+      {
+        "heading": "三、路由模板与系统代理安全退出规范",
+        "paragraphs": [
+          "在 v2rayN 底部状态栏切换系统代理时，建议选择“自动配置系统代理”配合内置的“绕过大陆（Bypass mainland）”路由策略。退出软件前务必点击托盘图标正常退出，避免 Windows 注册表残留 `127.0.0.1:10809` 代理设置，造成关掉 v2rayN 后所有浏览器打不开本地网页的假性断网。"
+        ]
+      }
+    ],
+    "steps": [
+      "下载包含完整 Xray-core 与 sing-box 内核的 v2rayN 2027 桌面整合包并解压至非中文路径。",
+      "打开“订阅分组 -> 订阅分组设置”，添加机场官网复制的订阅地址并备注名称与购买到期日。",
+      "执行“订阅分组 -> 更新全部订阅（不通过代理）”，确认节点列表中 VLESS 或 Trojan 节点正常载入。",
+      "在设置中选择“绕过大陆”路由模板，日常开发终端按需执行环境变量设置走本地 HTTP 端口，普通网页开启系统代理即可。",
+      "首次测试新品牌（如 2027 新设的边缘节点或快狸）时，先买 15 元月付小包观察一周稳定性，避免大额预付。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "核对官网订阅余量，大流量研发场景确认已选 200GB～800GB/月档位。" },
+      { "layer": "2. 订阅", "check": "执行“更新订阅（不通过代理）”，若报 TLS 错误排查本机网络是否屏蔽订阅域。" },
+      { "layer": "3. 节点", "check": "确认服务器列表中的协议类型对应正确的核心（Xray 或 sing-box）。" },
+      { "layer": "4. 本机", "check": "检查 Windows 系统时间与标准时间误差，核对是否有残余系统代理端口冲突。" },
+      { "layer": "5. 本地网络", "check": "排查公司内网防火墙或高校校园网对特定端口的拦截策略。" },
+      { "layer": "6. 服务商", "check": "查看官网维护公告，必要时切换到预先备份的第二条订阅分组。" }
+    ],
+    "pitfalls": [
+      "在 v2rayN 中使用“全局”模式同时运行游戏下载或 Steam 更新，几小时消耗上百 GB 专线配额。",
+      "直接强制任务管理器杀掉 v2rayN 进程，导致 Windows 系统代理未能自动清除。",
+      "误用仅含旧核心的精简压缩包，导入 VLESS 节点时提示核心不支持。"
+    ],
+    "faqs": [
+      {
+        "q": "Windows 上买飞V、隐形人还是浪网更适合开发大流量？",
+        "a": "飞V（2022年设，IEPL/BGP专线）50元380GB 档单GB仅 ¥0.1316 且提供 110元800GB 档；隐形人 48元360GB 折合 ¥0.1333/GB 且兼具 109元80GB/月年付；浪网支持 VLESS/Trojan 双协议且有 70元400GB 档（¥0.1750/GB）。可按月先试用后定仓。"
+      },
+      {
+        "q": "v2rayN 可以同时保留一家不限时流量包做备用吗？",
+        "a": "可以，只需在“订阅分组”新建一个备用分组导入梯子云（169元120GB起）或灵动云（199元150GB起）不限时订阅，平时不选中其节点就不会消耗流量。"
+      },
+      {
+        "q": "为什么不对比各家在 v2rayN 里的并发设备限制？",
+        "a": "因为本库 20 家品牌的并发设备上限目前均未在公开资料中披露（标注 null），付款前建议先向官网客服或工单确认电脑+手机同时在线上限。"
+      }
+    ],
+    "related_topic_slugs": ["high-traffic", "iepl", "veteran"],
+    "related_brand_slugs": ["feiv", "yinxingren", "muguangjiasu", "langwang"]
+  },
+  {
+    "slug": "sing-box-hiddify-guide-2027",
+    "channel": "clients",
+    "title": "sing-box 与 Hiddify 机场推荐 2027：新一代跨平台客户端怎么挑专线订阅",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "sing-box",
+    "difficulty": "advanced",
+    "estimated_minutes": 15,
+    "target_keywords": ["sing-box 机场推荐 2027", "Hiddify 客户端推荐", "跨平台梯子推荐 2027"],
+    "summary": "面向使用 sing-box 原生内核或基于其构建的 Hiddify 跨平台客户端用户，讲解 2027 年如何挑选支持 VLESS/Trojan 的专线订阅，并通过出站容灾组实现主力年付+备用流量包无缝切换。",
+    "conclusion": "sing-box 与 Hiddify 在 2027 年的最大优势是跨 Windows、macOS、Linux、Android、iOS 五端配置统一，原生兼容全库 VLESS 与 Trojan 订阅。对于多设备用户，建议用环球梯、大佬云、云界线等低风险 IEPL 品牌作为默认主出站组，再把飞V或梯子云的不限时流量包放在手动备灾分组中兜底。",
+    "sections": [
+      {
+        "heading": "一、sing-box / Hiddify 统一内核的采购红利",
+        "paragraphs": [
+          "过去多设备用户常面临桌面端用 Clash、Windows 用 v2rayN、安卓用 v2rayNG、iOS 用小火箭的割裂体验，换一次订阅或改一条分流规则需要在四五台设备上重复操作。2027 年基于 sing-box 生态的跨平台客户端（包括官方 sing-box 与 Hiddify）把路由规则统一为同一套 JSON 结构，对 VLESS 和 Trojan 均具备一流的解析效率。",
+          "在挑选机场时，优先选择协议标注清晰且风险评分处于低风险（0～1 分）的标的：例如第一梯队的环球梯（19元起，优惠码 HQ66）、大佬云（19.99元起，优惠码 dly888）、云界线（22元起，优惠码 yjx888）、神行加速（23元起，优惠码 xs0077）、榴莲云（24元起，优惠码 ll88）和闪电鼠（22元起，优惠码 sd88）。这 6 家均披露为 IEPL + VLESS，并统一提供 96 元/年（60GB/月）的特惠持仓档。"
+        ]
+      },
+      {
+        "heading": "二、用 selector + 备用出站组消除单点断流风险",
+        "paragraphs": [
+          "在 sing-box 配置中，不建议把所有不同品牌的节点混在同一个自动测速组里，因为那样会导致不限时流量包被定期探活消耗。正确做法是建立主用 selector 与备用 selector 两个独立出站组，平时默认走主力年付（如速界 90 元/年 70GB/月或可信云 96 元/年 60GB/月），仅在主力线路异常时切入备用组。"
+        ]
+      },
+      {
+        "heading": "三、Hiddify 自动模式下的流量警戒",
+        "paragraphs": [
+          "Hiddify 默认开箱即用，但部分区域模式（Region Rule）如果不检查直连列表，可能把国内大流量应用误判走代理。导入订阅后建议核对一次路由日志，确认国内高频域名走 direct 出站，再长期启用。"
+        ]
+      }
+    ],
+    "steps": [
+      "在目标设备安装 2027 最新版 sing-box 官方客户端或 Hiddify 桌面/移动版。",
+      "从机场面板导入订阅（如机场仅提供通用订阅，可通过合规本地转换或选择支持 sing-box 格式的订阅接口）。",
+      "设置 rule_set 规则集，将 geoip-cn 与常见国内域名集合分流至 direct 出站。",
+      "将主力年付品牌与备用不限时品牌拆分为两个独立 selector 出站组，禁止后台对备用组做高频健康检查。",
+      "定期比对多设备累计流量与机场官网面板余量，核验是否存在漏网直连大流量应用。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "确认订阅账户状态及多端登录策略（购买前问清客服设备并发上限）。" },
+      { "layer": "2. 订阅", "check": "核对订阅配置文件是否合法 JSON，排除过时字段引发的解析错误。" },
+      { "layer": "3. 节点", "check": "确认 outbound 标签与规则集匹配，测试 VLESS 与 Trojan 节点连通性。" },
+      { "layer": "4. 本机", "check": "开启 TUN 模式时确认管理员权限或系统网络扩展权限已授权。" },
+      { "layer": "5. 本地网络", "check": "检查本地 IPv6 开关与 DNS 解析设置，避免双栈环境 DNS 泄露或超时。" },
+      { "layer": "6. 服务商", "check": "关注服务商公告，主线路维护时手动切入备用组。" }
+    ],
+    "pitfalls": [
+      "把整年总量包（如暮光加速 109 元 70GB/年）绑在五台设备上共用却未限流，几周即耗尽全年配额。",
+      "在 Hiddify 中未检查地域分流设置导致国内视频或系统镜像走代理。",
+      "在参数未公开品牌（如闪跃）上浪费时间调试复杂配置文件。"
+    ],
+    "faqs": [
+      {
+        "q": "Hiddify 和 sing-box 兼容本库哪些品牌？",
+        "a": "凡披露支持 VLESS 或 Trojan 的 19 家品牌均可适配（其中 18 家支持 VLESS，极连云支持 Trojan，灵动云与浪网支持双协议）。闪跃因协议未公开暂不列入。"
+      },
+      {
+        "q": "跨平台五台设备共用一个年付套餐划算还是分开买？",
+        "a": "取决于月均总消耗与官网设备限制。如果总量不超过 60～80GB/月且官网允许，可共用 96～109 元年付；若多人多端高频使用，不如搭配隐形人 48元360GB 或飞V 50元380GB。"
+      },
+      {
+        "q": "sing-box 怎么避开 2027 年新站风险？",
+        "a": "对于边缘节点、快狸等 2027 年新设站点，建议只在测试分组里购买 15 元月付试错，主力配置仍以 2022～2024 年成立的低风险老牌为主。"
+      }
+    ],
+    "related_topic_slugs": ["iepl", "backup", "veteran"],
+    "related_brand_slugs": ["huanqiuti", "yunjixiexian", "lingdongyun", "tiziyun"]
+  },
+  {
+    "slug": "quantumult-x-stash-guide-2027",
+    "channel": "clients",
+    "title": "Quantumult X 与 Stash 机场推荐 2027：苹果生态多设备规则分流实战",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "stash",
+    "difficulty": "intermediate",
+    "estimated_minutes": 10,
+    "target_keywords": ["Quantumult X 机场推荐 2027", "Stash 机场推荐 2027", "Mac 机场推荐"],
+    "summary": "对比苹果生态下 Quantumult X 与 Stash 在 2027 年的协议兼容差异（重点核对 VLESS 支持边界），给出 iPhone、iPad 与 Mac 间共用专线订阅的精算配置思路。",
+    "conclusion": "在 2027 年苹果多设备体系中，Stash 基于 Clash Meta（Mihomo）规则体系，能够完整兼容本库全部 VLESS 与 Trojan 机场；而 Quantumult X 用户在选择以 VLESS 为主的机场前，必须先核实自身版本或节点清单是否提供 Trojan 兼容节点（如灵动云、浪网的 VLESS/Trojan 双协议，或极连云纯 Trojan 方案）。",
+    "sections": [
+      {
+        "heading": "一、协议兼容分水岭：Stash vs Quantumult X",
+        "paragraphs": [
+          "对于 Mac 与 iPhone 双持用户，客户端协议支持范围直接决定可选机场数量。Stash 完整支持 Clash YAML 与 Mihomo 内核特性，因此全库 18 家 VLESS 品牌（含环球梯、大佬云、云界线、可信云、速界、隐形人等）以及 3 家含 Trojan 品牌均可直接导入。而若习惯使用 Quantumult X 的经典分流与脚本生态，采购前务必核对服务商是否提供 Trojan 或兼容节点格式：例如灵动云（月付 20 元 100GB，优惠码 ld888）与浪网（月付 30 元 150GB，优惠码 lw888）明确披露同时支持 VLESS 与 Trojan，极连云（月付 9.9 元 60GB，优惠码 ji8888）采用纯 Trojan + IPLC/IEPL 线路，在兼容范围上更有把握。"
+        ]
+      },
+      {
+        "heading": "二、Mac + iOS 多端同步下的流量账单规划",
+        "paragraphs": [
+          "苹果生态用户往往同时开启 iPhone、iPad 与 MacBook Pro，iCloud 云盘同步、macOS 系统更新与 Xcode/Homebrew 依赖下载一旦走代理，单月 50GB 会很快见底。若日常只是文档、邮件与网页 AI 查询，可选隐形人年付轻量档 109 元/年（80GB/月，折合 9.08 元/月，单 GB 仅 0.1135 元）或浪网年付标准 119 元/年（80GB/月，单 GB 0.1240 元）；若有持续大流量拉取需求，则应切入 300GB～400GB 月付档。"
+        ]
+      },
+      {
+        "heading": "三、Stash 与 Clash Verge 规则集跨端复用",
+        "paragraphs": [
+          "如果桌面端混用了 Windows 的 Clash Verge Rev 与苹果端的 Stash，二者可以共用同一套基础 YAML 规则集和策略组命名，仅需维护一份直连清单即可大幅降低多端管理的时间成本。"
+        ]
+      }
+    ],
+    "steps": [
+      "确认手头使用的是 Stash（全面兼容 VLESS/Trojan）还是 Quantumult X（优先确认 Trojan/兼容订阅支持）。",
+      "通过 9.9～20 元低门槛月付档（如极连云 9.9 元、可信云 15 元、灵动云 20 元）完成订阅格式与节点导入测试。",
+      "开启规则集分流，将 iCloud、App Store CDN 与国内常用媒体显式划归 DIRECT。",
+      "在 Mac 与 iPhone 之间同步配置时，注意先向客服确认单账号允许同时在线的设备数量。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "确认订阅未过期且未超出服务商隐含的多设备并发数限制。" },
+      { "layer": "2. 订阅", "check": "检查 Stash 订阅转换或原始 YAML 格式是否报错，Quantumult X 核对节点解析列表。" },
+      { "layer": "3. 节点", "check": "优先测试 Trojan 或 VLESS 标准节点在本地网络下的连通性。" },
+      { "layer": "4. 本机", "check": "核对 macOS/iOS 系统代理权限与网络扩展 VPN 配置开关状态。" },
+      { "layer": "5. 本地网络", "check": "排查公司 Wi-Fi 访客网对非标准端口或长连接的阻断。" },
+      { "layer": "6. 服务商", "check": "检查面板公告，如遇波动可临时切换至备用订阅。" }
+    ],
+    "pitfalls": [
+      "未核对协议支持就直接买单，导致旧版工具无法识别纯 VLESS 机场节点。",
+      "在 MacBook 连接电源休眠期间仍允许后台同步工具通过代理上传下载大文件。",
+      "忽略了不同优惠码的适用周期与大小写（如 ld888、lw888、kkk333）。"
+    ],
+    "faqs": [
+      {
+        "q": "MacBook + iPhone 都想用同一套规则，选 Stash 还是小火箭？",
+        "a": "如果更看重与桌面 Clash 生态的规则通用性，选 Stash 更省心；如果只在 iPhone 轻量使用并看重清晰直观的订阅头余量展示，Shadowrocket 性价比更高。"
+      },
+      {
+        "q": "支持 Trojan 的几家里，哪家入门成本最低？",
+        "a": "极连云轻量月付仅 9.9 元（60GB/月，IPLC/IEPL+Trojan，优惠码 ji8888），适合作为低成本验证；需要年付及不限时包可看灵动云与浪网。"
+      },
+      {
+        "q": "Stash 里可以用光速云或快狸吗？",
+        "a": "光速云与快狸均支持 VLESS，协议上 Stash 可兼容；但注意光速云暂无公开优惠码且风险评为 medium，快狸为 2027 新站且流量为 30~50GB 区间估值，均建议先月付小额观察。"
+      }
+    ],
+    "related_topic_slugs": ["trojan", "annual", "veteran"],
+    "related_brand_slugs": ["lingdongyun", "langwang", "jilian", "yinxingren"]
+  },
+  {
+    "slug": "v2rayng-android-guide-2027",
+    "channel": "clients",
+    "title": "v2rayNG 手机梯子推荐 2027：安卓端低耗电后台保活与节点延迟排查",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "flclash",
+    "difficulty": "beginner",
+    "estimated_minutes": 8,
+    "target_keywords": ["v2rayNG 推荐 2027", "安卓梯子推荐 2027", "手机梯子推荐"],
+    "summary": "针对 Android 手机端主流 v2rayNG（及 FlClash）用户，解析 2027 年 VLESS/Trojan 节点适配、低耗电省流分流设置以及移动端 5G/Wi-Fi 切换断流排查思路。",
+    "conclusion": "2027 年在安卓手机上使用 v2rayNG 几乎零门槛兼容本库全部 19 家已公开协议的品牌。移动端最讲究“低耗电、不断连、省流量”，建议搭配按月重置的 89～96 元年付档（如速界 90 元/年 70GB/月、环球梯 96 元/年 60GB/月）作为日常主力，同时关闭应用后台无限制测速与大流量自动同步。",
+    "sections": [
+      {
+        "heading": "一、安卓端 v2rayNG 的协议原生支持与套餐匹配",
+        "paragraphs": [
+          "v2rayNG 底层基于 Xray-core，天然支持 VLESS 与 Trojan 两大协议，因此无论是第一梯队的 6 家主推品牌（环球梯、大佬云、云界线、神行加速、榴莲云、闪电鼠），还是低价试错的极连云（9.9 元 60GB）、可信云（15 元 60GB）、速界（15 元 50GB），导入订阅后均可直接识别。如果你经常在手机上使用海外 AI 工具和社交应用，每月实际代理流量大约在 30GB～60GB 之间，选择光年梯 89 元/年（50GB/月，折合 7.42 元/月）或梯子云 89 元/年（60GB/月，折合 7.42 元/月）即可覆盖全年核心开销。"
+        ]
+      },
+      {
+        "heading": "二、低耗电后台保活与分应用代理（Per-App Proxy）省流实战",
+        "paragraphs": [
+          "安卓系统比 iOS 更灵活的一点在于支持“分应用代理（Per-App Proxy）”。与其配置复杂的域名分流规则，直接在 v2rayNG 设置中勾选“分应用代理”白名单（只放行需要跨境联网的浏览器、AI 客户端与工作软件），让国内视频、购物、系统应用商店与地图软件完全不经过 VPN 隧道，不仅能把电池后台唤醒耗电降到最低，还能确保每一 MB 专线配额都花在刀刃上。"
+        ]
+      },
+      {
+        "heading": "三、5G 与 Wi-Fi 切换时的延迟抖动定位",
+        "paragraphs": [
+          "手机在出门离开 Wi-Fi 切到 5G 基站时，底层公网出口 IP 会瞬间变更，如果当前节点长期未触发重连就会出现“图标显示已连接但网页转圈”的现象。此时优先尝试在软件内做一次“真连接测试（TCPing/Real Delay）”，若单节点持续无响应再切换同套餐内另一地区节点，避免盲目卸载重装。"
+        ]
+      }
+    ],
+    "steps": [
+      "安装 2027 最新版 v2rayNG（确保内置最新 Xray-core 以完整解析 VLESS 与 Trojan）。",
+      "在“订阅分组设置”中填入机场订阅链接，并更新拉取节点列表。",
+      "打开“设置 -> 分应用代理”，仅勾选需要代理的浏览器及特定跨境应用，其余全部直连以节省电量与流量。",
+      "打开“路由设置”选择绕过局域网及大陆地址，并到安卓系统电池设置中将 v2rayNG 设为“不受限制（允许后台运行）”。",
+      "外出切换网络遇到假死时，先点击“测试当前配置文件真连接”，确认通道正常后再继续使用。"
+    ],
+    "layers": [
+      { "layer": "1. 账号", "check": "确认订阅未过期且剩余流量充足。" },
+      { "layer": "2. 订阅", "check": "更新订阅验证是否有节点下线或域名变更。" },
+      { "layer": "3. 节点", "check": "运行软件内“真连接延迟”测试，剔除当前无响应节点。" },
+      { "layer": "4. 本机", "check": "检查安卓手机系统时间是否准确，确认手机省电模式未强杀 VPN 服务。" },
+      { "layer": "5. 本地网络", "check": "对比 5G 蜂窝与家庭 Wi-Fi，排查公共 Wi-Fi 登录门户拦截。" },
+      { "layer": "6. 服务商", "check": "查看服务商最新通知，如主力例行维护则切至备用不限时订阅。" }
+    ],
+    "pitfalls": [
+      "开启全局 VPN 模式却没开分应用过滤，安卓应用后台自动下载更新包瞬间吃光 50GB 月配额。",
+      "安卓国产定制系统（如电池严格管控）在锁屏 5 分钟后自动断开 VPN 服务导致断流。",
+      "轻信所谓“一键测速最快”的第三方魔改客户端，反而引入安全与兼容性隐患。"
+    ],
+    "faqs": [
+      {
+        "q": "安卓手机预算 15 元左右一个月，哪家最适合试用？",
+        "a": "可信云月付小包 15 元 60GB（IPLC/IEPL+VLESS，优惠码 kkk333）、速界体验月付 15 元 50GB（IEPL+VLESS，优惠码 sss1111）以及极连云 9.9 元 60GB（Trojan）都是很直观的低门槛试错选择。"
+      },
+      {
+        "q": "FlClash 和 v2rayNG 在安卓上选哪个更好？",
+        "a": "v2rayNG 更轻量省电且支持精确分应用白名单；如果桌面端用惯了 Clash Verge Rev，希望安卓端直接沿用同一套 YAML 策略组，则可选用 FlClash。"
+      },
+      {
+        "q": "为什么手机上显示有信号但 AI 网页打开报错？",
+        "a": "这通常与落地出口 IP 被目标平台风控有关，而非本地手机或协议断流，尝试切换同订阅下其他国家/地区的节点测试。"
+      }
+    ],
+    "related_topic_slugs": ["budget", "annual", "backup"],
+    "related_brand_slugs": ["jilian", "kexin", "sujie", "guangnianti"]
+  },
+  {
+    "slug": "clash-verge-rev-setup-2027",
+    "channel": "guides",
+    "title": "2027 Clash Verge Rev 桌面端订阅导入与双机场分流配置教程",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "clash-verge-rev",
+    "difficulty": "beginner",
+    "estimated_minutes": 8,
+    "target_keywords": ["Clash 推荐 2027", "Clash Verge Rev 机场推荐 2027"],
+    "summary": "指导在 Windows 与 macOS 上使用 Clash Verge Rev 导入 VLESS/Trojan 订阅，并配置主备切换避免单点中断。",
+    "steps": [
+      "核对所购机场支持的协议是否包含 VLESS 或 Trojan，确认与 Mihomo 内核兼容。",
+      "从机场面板复制原始订阅链接，在订阅页粘贴并开启定时自动更新。",
+      "在系统代理或 TUN 模式之间按办公/终端需求择一启用，并核对剩余流量字段。"
+    ]
+  },
+  {
+    "slug": "shadowrocket-ios-ledger-2027",
+    "channel": "guides",
+    "title": "2027 Shadowrocket（小火箭）iOS 订阅配置与周期流量核对教程",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "shadowrocket",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "target_keywords": ["Shadowrocket 小火箭机场 2027", "梯子推荐 2027"],
+    "summary": "介绍 iPhone/iPad 端通过 Shadowrocket 挂载年付主用订阅与不限时备灾流量包的日常核对流程。",
+    "steps": [
+      "在 Shadowrocket 右上角添加类型为 Subscribe 的订阅配置，粘贴机场订阅地址。",
+      "开启“打开时更新”并观察节点列表下方的已用/总流量与过期日期提示。",
+      "若同时持有不限时流量包，建议单独分组并在主力订阅维护时手动切换。"
+    ]
+  },
+  {
+    "slug": "v2rayn-vless-trojan-2027",
+    "channel": "guides",
+    "title": "2027 v2rayN Windows 客户端 VLESS/Trojan 订阅与分流设置指南",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "v2rayn",
+    "difficulty": "intermediate",
+    "estimated_minutes": 10,
+    "target_keywords": ["v2rayN 机场推荐 2027", "VLESS 协议机场推荐 2027"],
+    "summary": "面向 Windows 用户讲解 v2rayN 订阅更新、核心版本选择及基础绕过大陆地址路由设置。",
+    "steps": [
+      "确认 v2rayN 核心已包含最新的 Xray-core 或 sing-box，以完整支持 VLESS 协议。",
+      "在“订阅分组”中填入机场订阅链接，执行“更新全部订阅（不通过代理）”。",
+      "选择“绕过大陆”路由模板，避免国内站点额外消耗专线套餐流量。"
+    ]
+  },
+  {
+    "slug": "sing-box-failover-2027",
+    "channel": "guides",
+    "title": "2027 sing-box 多订阅容灾配置：主力年付 + 不限时备灾自动兜底",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "sing-box",
+    "difficulty": "advanced",
+    "estimated_minutes": 15,
+    "target_keywords": ["sing-box 客户端机场配置 2027", "备用梯子推荐"],
+    "summary": "利用 sing-box 的 urltest 与 selector 出站组，把低单价年付主卡与不限时流量包组合为高可用方案。",
+    "steps": [
+      "分别导出主用年付机场与备灾不限时流量包的节点信息。",
+      "在配置中将主用机场设为默认 selector，备灾流量包仅作为故障切换组。",
+      "定期检查备灾流量包余量，确保非主力场景不误走高单价不限时出口。"
+    ]
+  },
+  {
+    "slug": "stash-flclash-cross-device-2027",
+    "channel": "guides",
+    "title": "2027 Stash 与 FlClash 跨平台规则同步与流量损耗控制指南",
+    "year": 2027,
+    "updated_at": "2027-01-01",
+    "client_slug": "stash",
+    "difficulty": "intermediate",
+    "estimated_minutes": 9,
+    "target_keywords": ["Stash 机场订阅推荐 2027", "FlClash 多端订阅 2027"],
+    "summary": "通过精简不必要的自动测速与直连大流量域名，降低 50GB-60GB 轻量年付套餐的无效流量消耗。",
+    "steps": [
+      "将测速间隔调高或关闭后台高频测速，避免无效探测消耗小流量年付配额。",
+      "将系统更新、网盘同步与国内视频域名显式设为 DIRECT。",
+      "在 macOS/iOS（Stash）与 Android/Windows（FlClash）间保持一致的分流规则集。"
+    ]
+  }
+]

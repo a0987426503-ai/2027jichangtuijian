@@ -1,0 +1,133 @@
+---
+import ConversionBox from "../components/ConversionBox.astro";
+import DisclosureNotice from "../components/DisclosureNotice.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  PLANS,
+  SITE,
+  SITE_SUMMARY,
+  formatCNY,
+} from "../lib/catalog.ts";
+
+const pageTitle = `2027 SSOT 全局数据分布与统计库（Database）`;
+const pageDescription = `动态统计 ${SITE_SUMMARY.total_brands} 家品牌与 ${SITE_SUMMARY.total_plans} 档套餐的计费周期、专线架构、协议栈、成立年份与风险分布。`;
+
+const cycleCounts = {
+  monthly: PLANS.filter((p) => p.billing_cycle === "monthly").length,
+  yearly_per_month: PLANS.filter((p) => p.billing_cycle === "yearly" && p.data_period === "per_month").length,
+  yearly_per_year: PLANS.filter((p) => p.billing_cycle === "yearly" && p.data_period === "per_year").length,
+  one_time: PLANS.filter((p) => p.non_expiring).length,
+};
+
+const protocolCounts = {
+  vless_only: BRAND_METRICS.filter((m) => m.brand.protocols.length === 1 && m.brand.protocols[0] === "VLESS").length,
+  trojan_only: BRAND_METRICS.filter((m) => m.brand.protocols.length === 1 && m.brand.protocols[0] === "Trojan").length,
+  dual_vless_trojan: BRAND_METRICS.filter((m) => m.brand.protocols.includes("VLESS") && m.brand.protocols.includes("Trojan")).length,
+  unknown: BRAND_METRICS.filter((m) => m.brand.protocols.length === 0).length,
+};
+
+const yearCounts = new Map<string, number>();
+for (const m of BRAND_METRICS) {
+  const key = m.brand.established_year !== null ? `${m.brand.established_year}年` : "未公开";
+  yearCounts.set(key, (yearCounts.get(key) ?? 0) + 1);
+}
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "SSOT 数据统计库", url: "/database/" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/database/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+    <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
+      SSOT 全局统计看板 · {SITE.data_updated_at}
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#52525B]">
+      所有指标均由 <code class="rounded bg-[#FAF8F5] px-1.5 py-0.5 text-xs">brands.json</code> 与 <code class="rounded bg-[#FAF8F5] px-1.5 py-0.5 text-xs">plans.json</code> 在构建期实时聚合，确保全站口径一致。
+    </p>
+  </section>
+
+  <DisclosureNotice compact />
+
+  <section class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-4">
+      <div class="text-xs text-[#52525B]">品牌 / 套餐总条目</div>
+      <div class="mt-1 font-mono text-2xl font-extrabold text-[#18181B]">
+        {SITE_SUMMARY.total_brands} / {SITE_SUMMARY.total_plans}
+      </div>
+      <div class="mt-1 text-xs text-[#52525B]">公开优惠码：{SITE_SUMMARY.brands_with_coupon} 家</div>
+    </div>
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-4">
+      <div class="text-xs text-[#52525B]">月付起价统计</div>
+      <div class="mt-1 font-mono text-2xl font-extrabold text-[#C2410C]">
+        中位 {formatCNY(SITE_SUMMARY.median_min_monthly_price)}
+      </div>
+      <div class="mt-1 text-xs text-[#52525B]">
+        区间 {formatCNY(SITE_SUMMARY.lowest_monthly_price)}～{formatCNY(SITE_SUMMARY.max_min_monthly_price)}
+      </div>
+    </div>
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-4">
+      <div class="text-xs text-[#52525B]">最低年付月均折算</div>
+      <div class="mt-1 font-mono text-2xl font-extrabold text-[#18181B]">
+        {formatCNY(SITE_SUMMARY.lowest_yearly_monthly_equiv)}/月
+      </div>
+      <div class="mt-1 text-xs text-[#52525B]">IEPL/IPLC 占比 {SITE_SUMMARY.iepl_iplc_ratio_pct}%</div>
+    </div>
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-4">
+      <div class="text-xs text-[#52525B]">不限时备灾包品牌</div>
+      <div class="mt-1 font-mono text-2xl font-extrabold text-[#18181B]">
+        {SITE_SUMMARY.brands_with_non_expiring} 家
+      </div>
+      <div class="mt-1 text-xs text-[#52525B]">对应 {cycleCounts.one_time} 档一次性流量包</div>
+    </div>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-3 text-xs">
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-5">
+      <h2 class="text-base font-bold text-[#18181B]">套餐周期分布（{PLANS.length} 档）</h2>
+      <ul class="mt-3 space-y-2">
+        <li class="flex justify-between"><span>按月循环周期</span><strong class="font-mono">{cycleCounts.monthly} 档</strong></li>
+        <li class="flex justify-between"><span>年付按月重置</span><strong class="font-mono">{cycleCounts.yearly_per_month} 档</strong></li>
+        <li class="flex justify-between"><span>年付整年总量</span><strong class="font-mono text-amber-800">{cycleCounts.yearly_per_year} 档</strong></li>
+        <li class="flex justify-between"><span>一次性不限时</span><strong class="font-mono">{cycleCounts.one_time} 档</strong></li>
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-5">
+      <h2 class="text-base font-bold text-[#18181B]">代理协议分布（{SITE_SUMMARY.total_brands} 家）</h2>
+      <ul class="mt-3 space-y-2">
+        <li class="flex justify-between"><span>仅 VLESS</span><strong class="font-mono">{protocolCounts.vless_only} 家</strong></li>
+        <li class="flex justify-between"><span>VLESS + Trojan 双协议</span><strong class="font-mono">{protocolCounts.dual_vless_trojan} 家</strong></li>
+        <li class="flex justify-between"><span>仅 Trojan</span><strong class="font-mono">{protocolCounts.trojan_only} 家</strong></li>
+        <li class="flex justify-between"><span>协议随官网实时配置</span><strong class="font-mono text-rose-800">{protocolCounts.unknown} 家</strong></li>
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[#E7E2D8] bg-white p-5">
+      <h2 class="text-base font-bold text-[#18181B]">成立年份与风险分布</h2>
+      <ul class="mt-3 space-y-2">
+        {Array.from(yearCounts.entries()).map(([yr, cnt]) => (
+          <li class="flex justify-between"><span>{yr}</span><strong class="font-mono">{cnt} 家</strong></li>
+        ))}
+        <li class="mt-2 border-t border-[#E7E2D8] pt-2 flex justify-between">
+          <span>低 / 中 / 高风险</span>
+          <strong class="font-mono">
+            {SITE_SUMMARY.risk_distribution.low} / {SITE_SUMMARY.risk_distribution.medium} / {SITE_SUMMARY.risk_distribution.high}
+          </strong>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <ConversionBox />
+</BaseLayout>

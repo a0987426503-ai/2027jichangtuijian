@@ -1,0 +1,257 @@
+---
+import AffiliateLink from "../../components/AffiliateLink.astro";
+import ArticleDetailBody from "../../components/ArticleDetailBody.astro";
+import ConversionBox from "../../components/ConversionBox.astro";
+import DisclosureNotice from "../../components/DisclosureNotice.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  CLIENTS,
+  CLIENT_TUTORIALS,
+  SITE,
+  TUTORIALS,
+  formatCNY,
+  formatPerGb,
+} from "../../lib/catalog.ts";
+import type { ClientApp, TocItem, Tutorial } from "../../types/seo.ts";
+
+export function getStaticPaths() {
+  const clientProfilePaths = CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { kind: "profile" as const, client, tutorial: undefined },
+  }));
+  const clientGuidePaths = CLIENT_TUTORIALS.map((tutorial) => ({
+    params: { slug: tutorial.slug },
+    props: { kind: "guide" as const, client: undefined, tutorial },
+  }));
+  return [...clientProfilePaths, ...clientGuidePaths];
+}
+
+interface Props {
+  kind: "profile" | "guide";
+  client?: ClientApp;
+  tutorial?: Tutorial;
+}
+
+const { kind, client, tutorial } = Astro.props;
+
+const defaultLayers = [
+  { layer: "1. 账号", check: "核对官网订阅账号与剩余流量，区分整年总量与按月重置。" },
+  { layer: "2. 订阅", check: "更新订阅并确认下发了完整的 VLESS/Trojan 节点列表。" },
+  { layer: "3. 节点", check: "排查单个地区出口节点临时维护或平台风控。" },
+  { layer: "4. 本机", check: "校准系统时间误差 ≤ 30 秒，确认内核为 2027 最新版。" },
+  { layer: "5. 本地网络", check: "交叉对比家庭 Wi-Fi 与 5G 热点，排除本地网络拦截。" },
+  { layer: "6. 服务商", check: "查阅公告或切换至备用不限时订阅。" },
+];
+
+const profileCompatibleBrands =
+  kind === "profile"
+    ? BRAND_METRICS.filter((m) =>
+        m.brand.protocols.some((p) => client!.supported_protocols.includes(p))
+      )
+    : [];
+const matchedGuide =
+  kind === "profile"
+    ? CLIENT_TUTORIALS.find((t) => t.client_slug === client!.slug) ??
+      TUTORIALS.find((t) => t.client_slug === client!.slug)
+    : undefined;
+
+const pageTitle =
+  kind === "guide"
+    ? tutorial!.title
+    : `${client!.name} 机场订阅推荐与配置指南（${SITE.default_year}）`;
+const pageDescription =
+  kind === "guide"
+    ? tutorial!.summary
+    : `${client!.name} 支持 ${client!.platforms.join("/")} 平台与 ${client!.supported_protocols.join("/")} 协议，当前共匹配 ${profileCompatibleBrands.length} 家已披露品牌。`;
+
+const clientFaqs =
+  kind === "guide"
+    ? tutorial!.faqs ?? []
+    : [
+        {
+          q: `${client!.name} 在 ${SITE.default_year} 年兼容哪些协议的机场订阅？`,
+          a: `原生支持 ${client!.supported_protocols.join(" 与 ")}，因此可完整适配本库中 ${profileCompatibleBrands.length} 家已披露协议的品牌。`,
+        },
+        {
+          q: `使用 ${client!.name} 管理主力年付 + 不限时备灾包需要注意什么？`,
+          a: "建议关闭高频后台自动测速或将测速间隔调大，避免备灾流量包被持续后台探测消耗。",
+        },
+        {
+          q: "遇到订阅导入失败或看不到节点怎么排查？",
+          a: "优先检查客户端内核版本是否为 2027 最新支持 VLESS/Trojan 的版本，再核对系统时间与订阅链接完整性。",
+        },
+      ];
+
+const slug = kind === "guide" ? tutorial!.slug : client!.slug;
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "客户端频道", url: "/clients/" },
+  { name: kind === "guide" ? tutorial!.title : client!.name, url: `/clients/${slug}/` },
+];
+
+const articleSchema = {
+  "@type": "Article",
+  headline: pageTitle,
+  datePublished: SITE.data_updated_at,
+  dateModified: SITE.data_updated_at,
+  author: { "@type": "Organization", name: SITE.site_name },
+  mainEntityOfPage: `${SITE.domain}/clients/${slug}/`,
+};
+
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: clientFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+
+const howToSchema =
+  kind === "guide"
+    ? {
+        "@type": "HowTo",
+        name: tutorial!.title,
+        description: tutorial!.summary,
+        totalTime: `PT${tutorial!.estimated_minutes}M`,
+        step: tutorial!.steps.map((st, idx) => ({
+          "@type": "HowToStep",
+          position: idx + 1,
+          name: `步骤 ${idx + 1}`,
+          text: st,
+        })),
+      }
+    : null;
+
+const schemas = howToSchema ? [articleSchema, faqSchema, howToSchema] : [articleSchema, faqSchema];
+
+const guideToc: TocItem[] =
+  kind === "guide"
+    ? [
+        { id: "quick-conclusion", text: "1. 简短结论" },
+        { id: "deep-analysis", text: "2. 精算采购视角拆解" },
+        { id: "steps-and-layers", text: "3. 实操步骤与六层排查" },
+        { id: "related-brands", text: "4. 关联品牌参数与专题" },
+        { id: "common-pitfalls", text: "5. 常见坑与风控提醒" },
+        { id: "guide-faq", text: "6. FAQ 与参考来源" },
+      ]
+    : [];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/clients/${slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  toc={guideToc}
+  pageSchemas={schemas}
+>
+  {
+    kind === "guide" ? (
+      <ArticleDetailBody
+        title={tutorial!.title}
+        badgeText={`2027 客户端绑定指南 · ${tutorial!.estimated_minutes} 分钟`}
+        updatedAt={tutorial!.updated_at}
+        targetKeywords={tutorial!.target_keywords}
+        conclusion={tutorial!.conclusion ?? tutorial!.summary}
+        sections={tutorial!.sections ?? []}
+        steps={tutorial!.steps}
+        layers={tutorial!.layers ?? defaultLayers}
+        pitfalls={tutorial!.pitfalls ?? []}
+        faqs={clientFaqs}
+        relatedBrandSlugs={tutorial!.related_brand_slugs}
+        relatedTopicSlugs={tutorial!.related_topic_slugs}
+      />
+    ) : (
+      <>
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+          <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
+            {SITE.default_year} 客户端档案 · {client!.platforms.join(" / ")}
+          </span>
+          <h1 class="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
+          <p class="mt-2 text-sm text-[#52525B]">{client!.role_in_ledger}</p>
+        </section>
+
+        <DisclosureNotice compact />
+
+        <section class="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">1. 简短结论与配置步骤</h2>
+          <p class="mt-2 text-sm text-[#18181B]">{client!.notes}</p>
+          <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-xs text-[#52525B]">
+            <li>安装对应平台（{client!.platforms.join(" / ")}）的 {client!.name} 2027 最新版本。</li>
+            <li>从已购品牌官网复制订阅地址并开启按需更新。</li>
+            <li>确认出站策略组选择 {client!.supported_protocols.join(" / ")} 节点并先用一周期月付观察稳定性。</li>
+          </ol>
+          {matchedGuide && (
+            <div class="mt-3">
+              <a
+                href={`/${matchedGuide.channel ?? "guides"}/${matchedGuide.slug}/`}
+                class="text-xs font-semibold text-[#C2410C] underline underline-offset-4"
+              >
+                查看深度实战指南：{matchedGuide.title} →
+              </a>
+            </div>
+          )}
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">2. 兼容 {client!.name} 的机场品牌表（{profileCompatibleBrands.length} 家）</h2>
+          <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+            <table class="w-full min-w-[640px] text-left text-xs">
+              <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">序号</th>
+                  <th class="px-3 py-2 font-semibold">品牌</th>
+                  <th class="px-3 py-2 font-semibold">线路 / 协议</th>
+                  <th class="px-3 py-2 font-semibold">月付起</th>
+                  <th class="px-3 py-2 font-semibold">循环最低单GB</th>
+                  <th class="px-3 py-2 font-semibold">官网</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E7E2D8]">
+                {
+                  profileCompatibleBrands.map((m) => (
+                    <tr>
+                      <td class="px-3 py-2 font-mono font-bold">#{m.rank}</td>
+                      <td class="px-3 py-2 font-bold">
+                        <a href={`/reviews/${m.brand.slug}/`} class="text-[#18181B] hover:text-[#C2410C]">{m.brand.name}</a>
+                      </td>
+                      <td class="px-3 py-2 text-[#52525B]">{m.brand.line_type_raw} · {m.brand.protocol_raw}</td>
+                      <td class="px-3 py-2 font-mono">{formatCNY(m.brand.min_monthly_price)}</td>
+                      <td class="px-3 py-2 font-mono text-[#C2410C]">{formatPerGb(m.best_cyclic_per_gb)}</td>
+                      <td class="px-3 py-2"><AffiliateLink brand={m.brand} label="官网" variant="inline" class="text-xs" /></td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">3. 常见坑、FAQ 与参考来源</h2>
+          <div class="mt-3 grid gap-3 md:grid-cols-3 text-xs">
+            {
+              clientFaqs.map((faq) => (
+                <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+                  <h3 class="font-bold text-[#18181B]">{faq.q}</h3>
+                  <p class="mt-1.5 text-[#52525B]">{faq.a}</p>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-4 text-xs text-[#52525B]">
+            参考来源：<a href="/database/" class="text-[#C2410C] hover:underline">SSOT 协议统计库</a> · <a href="/guides/" class="text-[#C2410C] hover:underline">2027 指南与教程中心</a>
+          </p>
+        </section>
+
+        <ConversionBox
+          relatedSlugs={profileCompatibleBrands.slice(0, 2).map((m) => m.brand.slug)}
+          topicSlugs={["iepl", "trojan", "budget"]}
+        />
+      </>
+    )
+  }
+</BaseLayout>

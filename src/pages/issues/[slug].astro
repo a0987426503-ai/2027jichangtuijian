@@ -1,0 +1,242 @@
+---
+import ArticleDetailBody from "../../components/ArticleDetailBody.astro";
+import ConversionBox from "../../components/ConversionBox.astro";
+import DisclosureNotice from "../../components/DisclosureNotice.astro";
+import LinkedText from "../../components/LinkedText.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  ISSUE_POSTS,
+  ISSUE_TOPICS,
+  SITE,
+  type IssueTopic,
+} from "../../lib/catalog.ts";
+import type { Post, TocItem } from "../../types/seo.ts";
+
+export function getStaticPaths() {
+  const quickTopicPaths = ISSUE_TOPICS.map((issue) => ({
+    params: { slug: issue.slug },
+    props: { kind: "quick" as const, issue, post: undefined },
+  }));
+  const manualPostPaths = ISSUE_POSTS.map((post) => ({
+    params: { slug: post.slug },
+    props: { kind: "manual" as const, issue: undefined, post },
+  }));
+  return [...quickTopicPaths, ...manualPostPaths];
+}
+
+interface Props {
+  kind: "quick" | "manual";
+  issue?: IssueTopic;
+  post?: Post;
+}
+
+const { kind, issue, post } = Astro.props;
+const seenSlugs = new Set<string>();
+
+const detailMap: Record<
+  string,
+  {
+    conclusion: string;
+    pitfalls: string[];
+    faqs: Array<{ q: string; a: string }>;
+  }
+> = {
+  "per-year-vs-per-month-quota": {
+    conclusion:
+      "购买年付前必须区分 per_year（例如灵动云、暮光加速 70GB/年）与 per_month（例如环球梯、可信云 60GB/月），两者全年总流量相差逾 10 倍。",
+    pitfalls: [
+      "把 70GB/年 误当成每月 70GB，使用不到两个月耗尽全年配额。",
+      "把按月重置年付的剩余流量误当作全年累计余额。",
+    ],
+    faqs: [
+      { q: "70GB/年 用完了怎么办？", a: "整年总量包耗尽后通常无法等下月自动清零，需额外购买叠加包或新周期套餐。" },
+      { q: "哪几家属于 per_month 按月重置年付？", a: "环球梯、大佬云、云界线、神行加速、榴莲云、闪电鼠、光年梯、光速云、隐形人、梯子云、浪网、可信云、速界、边缘节点与快狸均标为按月额度。" },
+    ],
+  },
+  "subscription-import-failed": {
+    conclusion:
+      "2027 年在售 20 家中多数品牌采用 VLESS 或 Trojan 协议，订阅导入报错通常是客户端内核过旧或直接复制了不完整的浏览器地址。",
+    pitfalls: [
+      "旧版 Clash Core 已停止维护且无法识别 VLESS 节点。",
+      "部分面板链接带特殊参数，在微信内置浏览器打开会被截断。",
+    ],
+    faqs: [
+      { q: "推荐换成哪几款 2027 客户端？", a: "桌面推荐 Clash Verge Rev、v2rayN 或 sing-box；iOS 推荐 Shadowrocket 或 Stash。" },
+      { q: "极连云和灵动云支持的协议有何不同？", a: "极连云当前披露支持 Trojan，灵动云同时支持 VLESS 与 Trojan。" },
+    ],
+  },
+  "non-expiring-traffic-drain": {
+    conclusion:
+      "一次性不限时流量包（如梯子云、飞V、隐形人、灵动云、暮光加速、浪网）单 GB 在 ¥1.33～¥1.46 之间，必须单独分组并关闭后台高频测速。",
+    pitfalls: [
+      "把不限时流量包放进自动 urltest 测速组，每隔几分钟对所有节点测速消耗流量。",
+      "大体积系统更新或网盘同步未走 DIRECT 直连规则。",
+    ],
+    faqs: [
+      { q: "如何保留不限时流量包作纯备灾？", a: "在 Clash Verge Rev 或 sing-box 中单独设为手动 selector 组，平时默认走主力年付，故障时再切换。" },
+      { q: "不限时包会像月付一样到期清零吗？", a: "不会，但需定期关注官网域名通知以防长期未登录遗忘账号密码。" },
+    ],
+  },
+  "coupon-and-hash-url-check": {
+    conclusion:
+      "全站品牌链接（含带 #/?code= 与速界 #/code=f3fRpBfX）均完整保留 Hash 路由与推广码大小写，切勿在浏览器插件中自动剥离 Hash 参数。",
+    pitfalls: [
+      "手动输入优惠码时忽略大小写（如 HQ66、GNT80 需严格区分大写）。",
+      "部分广告拦截扩展会改写或清除带 code= 的路由参数。",
+    ],
+    faqs: [
+      { q: "光速云、闪跃、快狸为什么没有显示优惠码？", a: "因为公开资料中该项为 null，本站绝不编造不存在的折扣码。" },
+      { q: "下单时显示优惠码无效怎么办？", a: "核对是否适用于所选周期（部分优惠码仅限首次购买或特定周期），并向官网工单确认。" },
+    ],
+  },
+};
+
+const layers = [
+  { layer: "1. 账号", check: "确认账号在官网面板有效期内且流量未耗尽。" },
+  { layer: "2. 订阅", check: "重新复制完整订阅地址并核对更新时间戳。" },
+  { layer: "3. 节点", check: "切换同套餐内其他地区节点排除单节点维护。" },
+  { layer: "4. 本机", check: "校准系统时间误差 ≤ 30 秒，升级客户端内核。" },
+  { layer: "5. 本地网络", check: "对比 Wi-Fi 与移动热点表现，检查 DNS 设置。" },
+  { layer: "6. 服务商", check: "查看官网公告或提交工单，必要时切入备用流量包。" },
+];
+
+const slug = kind === "manual" ? post!.slug : issue!.slug;
+const pageTitle = kind === "manual" ? post!.title : `${issue!.title}（${SITE.default_year} 排障）`;
+const pageDescription = kind === "manual" ? post!.summary : issue!.summary;
+const updatedAt = kind === "manual" ? post!.updated_at : issue!.updatedAt;
+
+const quickDetail =
+  kind === "quick"
+    ? detailMap[issue!.slug] ?? {
+        conclusion: issue!.summary,
+        pitfalls: ["未按六层顺序排查直接重装系统或盲目续费。"],
+        faqs: [{ q: "如何快速恢复连接？", a: "按账号、订阅、节点、本机、本地网络与服务商顺序逐级排查。" }],
+      }
+    : null;
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "排障中心", url: "/issues/" },
+  { name: kind === "manual" ? post!.title : issue!.title, url: `/issues/${slug}/` },
+];
+
+const manualToc: TocItem[] =
+  kind === "manual"
+    ? [
+        { id: "quick-conclusion", text: "1. 简短结论" },
+        { id: "deep-analysis", text: "2. 精算采购视角拆解" },
+        { id: "steps-and-layers", text: "3. 实操步骤与六层排查" },
+        { id: "related-brands", text: "4. 关联品牌参数与专题" },
+        { id: "common-pitfalls", text: "5. 常见坑与风控提醒" },
+        { id: "guide-faq", text: "6. FAQ 与参考来源" },
+      ]
+    : [];
+
+const articleSchema = {
+  "@type": "Article",
+  headline: pageTitle,
+  datePublished: updatedAt,
+  dateModified: updatedAt,
+  author: { "@type": "Organization", name: SITE.site_name },
+  mainEntityOfPage: `${SITE.domain}/issues/${slug}/`,
+};
+
+const faqsForSchema = kind === "manual" ? post!.faqs ?? [] : quickDetail!.faqs;
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: faqsForSchema.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/issues/${slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  toc={manualToc}
+  pageSchemas={[articleSchema, faqSchema]}
+>
+  {
+    kind === "manual" ? (
+      <ArticleDetailBody
+        title={post!.title}
+        badgeText={`2027 排障手册 · ${post!.category}`}
+        updatedAt={post!.updated_at}
+        targetKeywords={post!.target_keywords}
+        conclusion={post!.conclusion ?? post!.summary}
+        sections={post!.sections ?? []}
+        steps={post!.steps ?? []}
+        layers={post!.layers ?? layers}
+        pitfalls={post!.pitfalls ?? []}
+        faqs={post!.faqs ?? []}
+        relatedBrandSlugs={post!.related_brand_slugs}
+        relatedTopicSlugs={post!.related_topic_slugs}
+      />
+    ) : (
+      <>
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+          <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
+            {SITE.default_year} 排障快查 · 更新于 {issue!.updatedAt}
+          </span>
+          <h1 class="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl">{issue!.title}</h1>
+        </section>
+
+        <DisclosureNotice compact />
+
+        <section class="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">1. 简短结论</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#18181B]">
+            <LinkedText text={quickDetail!.conclusion} seenSlugs={seenSlugs} />
+          </p>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">2. 分层排查表（账号 → 订阅 → 节点 → 本机 → 本地网络 → 服务商）</h2>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+            <table class="w-full text-left text-xs">
+              <tbody class="divide-y divide-[#E7E2D8]">
+                {
+                  layers.map((l) => (
+                    <tr>
+                      <th class="w-36 bg-[#FAF8F5] px-4 py-2.5 font-bold text-[#18181B]">{l.layer}</th>
+                      <td class="px-4 py-2.5 text-[#52525B]">{l.check}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-[#18181B]">3. 常见坑、FAQ 与参考来源</h2>
+          <ul class="mt-3 list-disc space-y-1.5 pl-5 text-xs text-[#52525B]">
+            {quickDetail!.pitfalls.map((p) => <li>{p}</li>)}
+          </ul>
+          <div class="mt-4 grid gap-3 md:grid-cols-2 text-xs">
+            {
+              quickDetail!.faqs.map((faq) => (
+                <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+                  <h3 class="font-bold text-[#18181B]">{faq.q}</h3>
+                  <p class="mt-1.5 text-[#52525B]">
+                    <LinkedText text={faq.a} seenSlugs={seenSlugs} />
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-4 text-xs text-[#52525B]">
+            参考来源：<a href="/guides/" class="text-[#C2410C] hover:underline">2027 指南与教程</a> · <a href="/methodology/" class="text-[#C2410C] hover:underline">SSOT 口径与方法论</a>
+          </p>
+        </section>
+
+        <ConversionBox topicSlugs={["non-expiring", "annual", "backup"]} />
+      </>
+    )
+  }
+</BaseLayout>

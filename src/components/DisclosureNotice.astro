@@ -1,0 +1,32 @@
+---
+import { SITE } from "../lib/catalog.ts";
+
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className = "" } = Astro.props;
+---
+
+<aside
+  aria-label="中立性与数据口径披露"
+  class:list={[
+    "rounded-2xl border border-[#E7E2D8] bg-white/90 text-[#52525B]",
+    compact ? "px-4 py-3 text-xs leading-relaxed" : "px-5 py-4 text-sm leading-relaxed",
+    className,
+  ]}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 font-semibold text-[#18181B]">
+      <span class="inline-block h-2 w-2 rounded-full bg-[#C2410C]" aria-hidden="true"></span>
+      <span>中立性与 SSOT 计算口径披露（{SITE.default_year}）</span>
+    </div>
+    <span class="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 font-mono text-xs text-[#18181B] border border-[#E7E2D8]">
+      最近核验：{SITE.data_updated_at}
+    </span>
+  </div>
+  <p class="mt-2">
+    本站不直接提供任何网络传输代理服务，仅作为 {SITE.default_year} 年公开套餐价格、线路标识与协议参数的精算整理索引。部分官方直达链接含商业推广标识，但所有 0–100 参数指数、单 GB 折算成本与综合评级均在构建期由统一数据源通过纯函数客观核算得出；动态测速表现与实时在线配额均不做主观编造，统一建议结合首月轻量验证并以服务商官网最新公告为准。
+  </p>
+</aside>

@@ -1,0 +1,40 @@
+---
+import DisclosureNotice from "../components/DisclosureNotice.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../lib/catalog.ts";
+
+const pageTitle = `免责声明与信息口径规范（${SITE.default_year}）`;
+const pageDescription = `${SITE.site_name} 免责声明：本站不提供任何网络代理传输服务，仅基于 ${SITE.default_year} 年公开信息做精算整理，评分与风控独立于商业推广。`;
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "免责声明", url: "/disclaimer/" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
+    <div class="space-y-3 text-sm leading-relaxed text-[#52525B]">
+      <p>
+        1. <strong class="text-[#18181B]">非服务提供方声明</strong>：本站不持有、不运营、不销售任何跨境代理节点、订阅服务器或网络加速服务，仅对公开可查的价格、协议与存续信息进行客观整理与算术折算。
+      </p>
+      <p>
+        2. <strong class="text-[#18181B]">推广合作与评分隔离</strong>：本站部分品牌直达按钮包含合作推广参数（<code class="font-mono text-xs">rel="nofollow sponsored noopener noreferrer"</code>），但不会因合作关系更改任何品牌的 0–100 参数指数、风险扣分规则或单价排序逻辑。
+      </p>
+      <p>
+        3. <strong class="text-[#18181B]">价格与政策实时变动提醒</strong>：所有数据最后核验日期为 <strong class="font-mono text-[#18181B]">{SITE.data_updated_at}</strong>，服务商随时可能调整套餐配额、优惠码有效期或线路策略，请以下单时官网实时结算页为准。
+      </p>
+      <p>
+        4. <strong class="text-[#18181B]">合规使用提示</strong>：请用户严格遵守所在地法律法规与网络服务条款，合理用于跨国科研检索、开发文档查阅与合规企业远程协作。
+      </p>
+    </div>
+  </section>
+
+  <DisclosureNotice />
+</BaseLayout>

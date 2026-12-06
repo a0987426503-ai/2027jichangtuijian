@@ -1,0 +1,883 @@
+---
+import AffiliateLink from "../../components/AffiliateLink.astro";
+import ConversionBox from "../../components/ConversionBox.astro";
+import DisclosureNotice from "../../components/DisclosureNotice.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  COMPARISON_PAIRS,
+  RECOMMEND_TOPICS,
+  SITE,
+  SITE_SUMMARY,
+  formatCNY,
+  formatPerGb,
+  getBrandConflicts,
+  getBrandLeaderboardPositions,
+  getRiskBadgeMeta,
+} from "../../lib/catalog.ts";
+import { computePlanDerived } from "../../lib/metrics.ts";
+import type { BrandMetrics, Plan, TocItem } from "../../types/seo.ts";
+
+export function getStaticPaths() {
+  return BRAND_METRICS.map((metrics) => ({
+    params: { slug: metrics.brand.slug },
+    props: { metrics },
+  }));
+}
+
+interface Props {
+  metrics: BrandMetrics;
+}
+
+const { metrics } = Astro.props;
+const {
+  brand,
+  plans,
+  rank,
+  tenure_years,
+  min_monthly_plan,
+  best_yearly_plan,
+  best_non_expiring_plan,
+  yearly_monthly_equiv,
+  parameter_index,
+  score_breakdown,
+  risk,
+} = metrics;
+
+const riskMeta = getRiskBadgeMeta(risk.level);
+const conflicts = getBrandConflicts(brand, plans);
+const leaderboardRanks = getBrandLeaderboardPositions(brand.slug);
+
+const isPrimaryBrand = brand.slug === "huanqiuti";
+const startPriceLabel =
+  brand.min_monthly_price !== null ? `${brand.min_monthly_price}元起` : "实时定价以官网为准";
+const lineDetailLabel =
+  brand.line_type === "unknown" ? "官网实时路由架构" : brand.line_type_raw;
+
+const h1Title = isPrimaryBrand
+  ? `${brand.name} 2027 全站首推评测：¥19 月付试错、¥96 年付控本与 IEPL+VLESS 深度审计`
+  : `${brand.name} 2027 采购审计：${startPriceLabel}、${lineDetailLabel} 账单拆解与风险备忘`;
+const pageDescription = isPrimaryBrand
+  ? `${brand.name}（${brand.slug}）${SITE.default_year} 年变体 B 全站 #1 主推基准评测：2024 年稳健运营，IEPL 专线 + VLESS 协议，支持 19 元 120GB 月付试错与 96 元/年（优惠码 HQ66）长持方案，参数模型 ${parameter_index.toFixed(1)}/100（${riskMeta.shortLabel} 零扣分）。`
+  : `${brand.name}（${brand.slug}）${SITE.default_year} 年精算持仓审计：月付门槛 ${startPriceLabel}，通道 ${lineDetailLabel}，协议 ${brand.protocol_raw}，参数模型 ${parameter_index.toFixed(1)}/100，风险 ${riskMeta.shortLabel}（${risk.score}分）。`;
+
+const heroRepPlan = best_yearly_plan ?? min_monthly_plan ?? plans[0] ?? null;
+
+// Price positioning vs market median
+let pricePositionText = "月付起价未公开，暂无法与全库中位数进行价位对比。";
+if (brand.min_monthly_price !== null && SITE_SUMMARY.median_min_monthly_price !== null) {
+  const diff = Number((brand.min_monthly_price - SITE_SUMMARY.median_min_monthly_price).toFixed(2));
+  if (diff < 0) {
+    pricePositionText = `月付起价 ¥${brand.min_monthly_price}，低于全库中位数（¥${SITE_SUMMARY.median_min_monthly_price}）¥${Math.abs(diff)}，属于偏低门槛区间。`;
+  } else if (diff === 0) {
+    pricePositionText = `月付起价 ¥${brand.min_monthly_price}，与全库中位数（¥${SITE_SUMMARY.median_min_monthly_price}）完全持平，处于主流中位区间。`;
+  } else {
+    pricePositionText = `月付起价 ¥${brand.min_monthly_price}，高于全库中位数（¥${SITE_SUMMARY.median_min_monthly_price}）¥${diff}，属中偏高门槛。`;
+  }
+}
+
+function getPlanSuitability(plan: Plan): string {
+  if (plan.non_expiring) {
+    return "低频备用/故障容灾（不限时清零）";
+  }
+  if (plan.billing_cycle === "yearly") {
+    if (plan.data_period === "per_year") {
+      return "极低频保活（整年总量口径，慎用大流量）";
+    }
+    return "长期主力轻中度持仓（按月重置）";
+  }
+  if (plan.data_gb >= 300) {
+    return "重度研发/多端高消耗月付";
+  }
+  if (plan.price <= 20) {
+    return "首月低成本试错验证";
+  }
+  return "常规月度弹性使用";
+}
+
+function getPlanConversionNote(plan: Plan): string {
+  if (plan.non_expiring) {
+    return "不限时按量包：总价一次性结清，按总流量 GB 核算边际单价（不按月摊销）";
+  }
+  if (plan.billing_cycle === "yearly" && plan.data_period === "per_year") {
+    return "整年总量口径：年付标价对应全年总配额 GB 一次性核单（非按月重置）";
+  }
+  if (plan.billing_cycle === "yearly") {
+    return "按月重置年付：总价按 12 个月均摊核算月支出，每月定期重置配额";
+  }
+  return "单月循环周期：直接按月付标价与当月配额 GB 核算单价";
+}
+
+function getBillingCycleLabel(cycle: Plan["billing_cycle"]): string {
+  if (cycle === "monthly") return "月付";
+  if (cycle === "yearly") return "年付";
+  return "一次性";
+}
+
+function getDataPeriodLabel(period: Plan["data_period"]): string {
+  if (period === "per_month") return "每月重置";
+  if (period === "per_year") return "整年总量";
+  return "不限期累计";
+}
+
+// 1080p (~2.25 GB/h) and 4K (~7.2 GB/h) estimation
+const BITRATE_1080P_GB_PER_H = 2.25;
+const BITRATE_4K_GB_PER_H = 7.2;
+
+function getAnnualCostAndHours(plan: Plan) {
+  const hours1080p = Math.round(plan.data_gb / BITRATE_1080P_GB_PER_H);
+  const hours4k = Math.round(plan.data_gb / BITRATE_4K_GB_PER_H);
+  let annualTotalLabel = "";
+  let periodUnit = "";
+  if (plan.non_expiring) {
+    annualTotalLabel = `¥${plan.price}（一次性，不按年重复计费）`;
+    periodUnit = "总包时长";
+  } else if (plan.billing_cycle === "yearly") {
+    annualTotalLabel = `¥${plan.price}/年`;
+    periodUnit = plan.data_period === "per_year" ? "全年累计时长" : "每月可用时长";
+  } else {
+    annualTotalLabel = `¥${Number((plan.price * 12).toFixed(2))}/年（按12个月连续计）`;
+    periodUnit = "每月可用时长";
+  }
+  return { hours1080p, hours4k, annualTotalLabel, periodUnit };
+}
+
+// Suitable / Not Suitable dynamically derived
+const suitableFor: string[] = [];
+const notSuitableFor: string[] = [];
+
+if (brand.disclosure_status === "undisclosed") {
+  suitableFor.push("仅限熟悉动态新入口核验、愿意通过客服先行确认实时规则的进阶用户");
+  notSuitableFor.push("需要预先核对完整公开价目表与多年期锁仓核算的常规采购用户");
+} else {
+  if (isPrimaryBrand) {
+    suitableFor.push(
+      "优先寻求 2024 年至今稳健运营、IEPL 专线 + VLESS 协议且零风险扣分的长期主力持仓用户"
+    );
+  }
+  if (brand.min_monthly_price !== null && brand.min_monthly_price <= 20) {
+    suitableFor.push(`希望以低门槛（¥${brand.min_monthly_price}/月）先行试错验证的买方`);
+  }
+  if (best_yearly_plan && best_yearly_plan.data_period === "per_month") {
+    suitableFor.push(
+      `看重长期持仓（年付 ¥${best_yearly_plan.price}/年，折合 ¥${yearly_monthly_equiv}/月）的稳定办公/日常用户`
+    );
+  }
+  if (metrics.has_non_expiring && best_non_expiring_plan) {
+    suitableFor.push(
+      `需要一次性不限时流量包（¥${best_non_expiring_plan.price}/${best_non_expiring_plan.data_gb}GB 起）做二线容灾的备选组合`
+    );
+  }
+  if (brand.protocols.includes("VLESS")) {
+    suitableFor.push("2027 年已部署 Clash Verge Rev / Shadowrocket / v2rayN / sing-box 的用户");
+  }
+
+  if (risk.level === "high") {
+    notSuitableFor.push("追求低风险长期重仓、对新设站或高单价敏感的保守型买方");
+  }
+  if (!metrics.has_yearly) {
+    notSuitableFor.push("期望一次性年付锁死低月均支出的长期保活用户");
+  }
+  if (metrics.has_per_year_cap) {
+    notSuitableFor.push("误把整年 70GB/年 当成每月 70GB 的高频大流量用户");
+  }
+  if (!metrics.has_non_expiring && notSuitableFor.length === 0) {
+    notSuitableFor.push("月均用量低于 6GB、仅需一次性不限时流量包的极低频冷备用需求（可另配不限时备灾包）");
+  }
+  if (!plans.some((p) => p.billing_cycle === "monthly" && p.data_gb >= 300) && notSuitableFor.length < 2) {
+    notSuitableFor.push("单月固定超 300GB 的大型镜像高频下载需求（下单前可向官网确认更高阶扩容方案）");
+  }
+}
+
+// 4 scenarios
+const scenarios = [
+  {
+    name: "1. 轻度办公与 AI 网页检索",
+    verdict:
+      brand.disclosure_status === "undisclosed"
+        ? "暂不评估（参数未公开）"
+        : best_yearly_plan && best_yearly_plan.data_period === "per_month"
+          ? `适配：可选 ${best_yearly_plan.name}（${best_yearly_plan.data_gb}GB/月，折合 ¥${yearly_monthly_equiv}/月）控制年度预算。`
+          : `适配：建议先从最低月付（${formatCNY(brand.min_monthly_price)}）切入验证稳定性。`,
+  },
+  {
+    name: "2. 研发镜像拉取与高频大流量",
+    verdict:
+      brand.disclosure_status === "undisclosed"
+        ? "暂不评估（参数未公开）"
+        : plans.some((p) => p.billing_cycle === "monthly" && p.data_gb >= 200)
+          ? "适配：提供 ≥200GB/月高配月付档，单位流量边际成本较低。"
+          : "需核对余量：主力套餐集中在 30～150GB/月区间，高频拉取需控制用量或考虑更高档位。",
+  },
+  {
+    name: "3. 备用容灾与低频保活",
+    verdict:
+      metrics.has_non_expiring && best_non_expiring_plan
+        ? `强适配：具备 ¥${best_non_expiring_plan.price}/${best_non_expiring_plan.data_gb}GB 不限时包，适合与主力年付做双持冗余。`
+        : metrics.has_per_year_cap
+          ? "仅适合作低频保活：整年总量 70GB/年无月度刷新压力，但总量消耗完即需续购。"
+          : "一般：无不限时流量包，作备用需按月或按年周期维持有效订阅。",
+  },
+  {
+    name: "4. 1080p / 4K 日常流媒体消费",
+    verdict:
+      brand.line_type.includes("IEPL") || brand.line_type.includes("IPLC")
+        ? `依托 ${brand.line_type_raw} 专线低抖动链路优势，建议结合第 5 节流量小时估算搭配首月实测验证本地播放画质；具体解锁地区以官网实时公告为准。`
+        : "实际流媒体解锁范围随出口节点与平台策略动态更新，建议结合第 5 节流量小时估算并通过首月套餐实地验证。",
+  },
+];
+
+// 3-4 compare links prioritizing current brand
+const directComparePairs = COMPARISON_PAIRS.filter(
+  (p) => p.brand_a_slug === brand.slug || p.brand_b_slug === brand.slug
+);
+const extraComparePairs = COMPARISON_PAIRS.filter(
+  (p) => p.brand_a_slug !== brand.slug && p.brand_b_slug !== brand.slug
+);
+const relatedComparePairs = [...directComparePairs, ...extraComparePairs].slice(0, 4);
+
+// Relevant recommend topics (using canonical 8 topic slugs)
+const relatedTopics = RECOMMEND_TOPICS.filter((t) => {
+  if (t.slug === "non-expiring") return metrics.has_non_expiring;
+  if (t.slug === "annual") return metrics.has_yearly;
+  if (t.slug === "budget")
+    return brand.min_monthly_price !== null && brand.min_monthly_price <= 20;
+  if (t.slug === "iepl")
+    return brand.line_type.includes("IEPL") || brand.line_type.includes("IPLC");
+  if (t.slug === "high-traffic")
+    return plans.some((p) => p.data_period === "per_month" && p.data_gb >= 300);
+  if (t.slug === "trojan") return brand.protocols.includes("Trojan");
+  if (t.slug === "veteran") return (tenure_years ?? 0) >= 2;
+  return true;
+}).slice(0, 3);
+
+// Similar brand reviews
+const similarBrands = BRAND_METRICS.filter(
+  (m) => m.brand.slug !== brand.slug && m.brand.disclosure_status !== "undisclosed"
+)
+  .sort((a, b) => {
+    const aDiff = Math.abs((a.brand.min_monthly_price ?? 25) - (brand.min_monthly_price ?? 25));
+    const bDiff = Math.abs((b.brand.min_monthly_price ?? 25) - (brand.min_monthly_price ?? 25));
+    if (aDiff !== bDiff) return aDiff - bDiff;
+    return a.rank - b.rank;
+  })
+  .slice(0, 3);
+
+const brandFaqs = [
+  {
+    q: `${brand.name} 在 ${SITE.default_year} 年最值得先买哪个套餐试错？`,
+    a: min_monthly_plan
+      ? `建议先购买最低月付档（${min_monthly_plan.name}，¥${min_monthly_plan.price} / ${min_monthly_plan.data_gb}GB），连续在本地晚高峰测试一周确认无异常后，再决定是否切换年付。`
+      : "由于该品牌当前未公开完整月付套餐明细，建议先访问官方核实实时套餐，切勿盲目大额预付。",
+  },
+  {
+    q: `${brand.name} 的官方链接与优惠码如何使用才不会失效？`,
+    a: brand.coupon_code
+      ? `请直接点击本页“前往官网”按钮进入原始地址（保留 # Hash 路由），在结账页手动输入区分大小写的优惠码 ${brand.coupon_code} 核对折后金额。`
+      : `请直接通过本页保留原始 Hash 的官网直达链接进入核验，当前未收录该品牌的公开优惠码，以官网结算标价为准。`,
+  },
+  {
+    q: `${brand.name} 的参数指数 ${parameter_index.toFixed(1)} 分是如何依据精算账本模型核算的？`,
+    a: "本账本坚持客观可核验口径，不收录易受跨省宽带波动影响的主观单点跑分，而是严格依据试错门槛、单 GB 边际成本、周期持仓弹性、专线与协议规范度及存续透明度四项公开账面指标综合核算；节点分布与实时负载以官网面板实际下发为准。",
+  },
+  {
+    q: `${brand.name} 的风险等级为什么是 ${riskMeta.shortLabel}（${risk.score}分）？`,
+    a:
+      risk.reasons.length > 0
+        ? `当前账本审计提示项包括：${risk.reasons.join("；")}，具体实时规则以官网最新公告为准。`
+        : "该品牌运营年份、最低月付、年付/周期套餐、专线协议与优惠码均完整披露，风控审计零扣分（LOW 稳健梯队）。",
+  },
+];
+
+const toc: TocItem[] = [
+  { id: "background", text: "1. 标的档案与市场定位" },
+  { id: "key-specs", text: "2. 公开参数核验单" },
+  { id: "line-and-protocol", text: "3. 传输通道与协议栈评估" },
+  { id: "plans-and-unit-price", text: "4. 全档位标价与单 GB 流水" },
+  { id: "traffic-and-annual-cost", text: "5. 带宽时长与年支出核算" },
+  { id: "fit-and-unfit", text: "6. 买方适配边界" },
+  { id: "scenarios", text: "7. 四类业务负载推演" },
+  { id: "coupon-and-conflicts", text: "8. 优惠码核验与口径分歧" },
+  { id: "ai-and-streaming", text: "9. AI 与流媒体出口说明" },
+  { id: "pre-buy-questions", text: "10. 客服核单 4 问与建仓纪律" },
+  { id: "score-and-rankings", text: "11. 模型打分明细与全库名次" },
+  { id: "compare-and-faq", text: "12. 竞品横评、专题与问答" },
+];
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "全库索引", url: "/providers/" },
+  { name: `${brand.name} 审计`, url: `/reviews/${brand.slug}/` },
+];
+
+const articleSchema = {
+  "@type": "Article",
+  headline: h1Title,
+  datePublished: SITE.data_updated_at,
+  dateModified: SITE.data_updated_at,
+  author: {
+    "@type": "Organization",
+    name: SITE.site_name,
+  },
+  mainEntityOfPage: `${SITE.domain}/reviews/${brand.slug}/`,
+};
+
+const productSchema = {
+  "@type": "Product",
+  name: `${brand.name} 跨境专线网络服务`,
+  description: brand.holding_positioning,
+  brand: {
+    "@type": "Brand",
+    name: brand.name,
+  },
+  ...(plans.length > 0
+    ? {
+        offers: plans.map((p) => ({
+          "@type": "Offer",
+          name: p.name,
+          price: p.price,
+          priceCurrency: p.currency,
+          url: brand.affiliate_url,
+        })),
+      }
+    : {}),
+};
+
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: brandFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={`${brand.name} 2027 采购审计：${startPriceLabel}、${lineDetailLabel} 账单拆解`}
+  description={pageDescription}
+  canonicalPath={`/reviews/${brand.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  toc={toc}
+  pageSchemas={[articleSchema, productSchema, faqSchema]}
+>
+  <!-- Top Summary Card -->
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs sm:p-7">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded-lg bg-[#18181B] px-2.5 py-1 font-mono font-bold text-white">
+        账本序号 #{rank}
+      </span>
+      <span class:list={["rounded-full px-3 py-1 font-semibold", riskMeta.classes]}>
+        风险评级：{riskMeta.label}（{risk.score}分）
+      </span>
+      <span class="rounded-full border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1 font-mono text-[#52525B]">
+        更新：{SITE.data_updated_at}
+      </span>
+    </div>
+
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
+      {h1Title}
+    </h1>
+    <p class="mt-2 text-sm leading-relaxed text-[#52525B]">{brand.holding_positioning}</p>
+
+    {
+      isPrimaryBrand && (
+        <div class="mt-4 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-xs leading-relaxed text-[#9A3412]">
+          <strong class="font-bold text-[#C2410C]">全站 #1 主推基准核心看点：</strong>
+          2024 年稳健运营至今（存续 {tenure_years} 年），全系采用 <strong class="text-[#18181B]">IEPL 专线 + VLESS 协议</strong>；新手可先选 <strong class="text-[#18181B]">¥19 / 120GB 月付档</strong> 轻量实测，确认后可无缝切换 <strong class="text-[#18181B]">¥96/年（60GB/月 · 折合 ¥8/月）</strong> 锁定长期持仓成本，叠加优惠码 <code class="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-[#C2410C]">HQ66</code> 更省预算。
+        </div>
+      )
+    }
+
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-xs text-[#52525B]">主推 / 代表档价格</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#C2410C]">
+          {heroRepPlan ? `${formatCNY(heroRepPlan.price)} / ${heroRepPlan.billing_cycle === "yearly" ? "年" : heroRepPlan.non_expiring ? "次" : "月"}` : "未公开"}
+        </div>
+        <div class="text-[11px] text-[#52525B]">{heroRepPlan ? heroRepPlan.name : "无套餐数据"}</div>
+      </div>
+
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-xs text-[#52525B]">最低月付试用成本</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">
+          {min_monthly_plan ? formatCNY(min_monthly_plan.price) : "未公开"}
+        </div>
+        <div class="text-[11px] text-[#52525B]">
+          {min_monthly_plan ? `${min_monthly_plan.data_gb}GB/月 · ${formatPerGb(computePlanDerived(min_monthly_plan).per_gb)}` : "—"}
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-xs text-[#52525B]">线路与代理协议</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">{lineDetailLabel}</div>
+        <div class="text-[11px] text-[#52525B]">协议：{brand.protocol_raw}</div>
+      </div>
+
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-xs text-[#52525B]">参数指数总分</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">
+          {parameter_index.toFixed(1)} <span class="text-xs font-normal text-[#52525B]">/ 100</span>
+        </div>
+        <div class="text-[11px] text-[#52525B]">可核验账本参数综合加权</div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs text-[#52525B]">
+      <strong class="text-[#18181B]">账本风控审计结论：</strong>
+      {risk.reasons.length > 0 ? risk.reasons.join("；") : "核心定价、运营积淀、专线协议与优惠信息披露完整，当前零扣分（LOW 稳健梯队）。"}
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        {
+          brand.coupon_code && (
+            <div class="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#C2410C]/45 bg-[#FFF7ED] px-3.5 py-2 text-xs">
+              <span class="text-[#52525B]">公开优惠码：</span>
+              <code class="font-mono font-bold text-[#C2410C]">{brand.coupon_code}</code>
+              <button
+                type="button"
+                data-copy-coupon={brand.coupon_code}
+                class="rounded-lg border border-[#E7E2D8] bg-white px-2 py-0.5 font-medium text-[#18181B] hover:border-[#C2410C] cursor-pointer"
+              >
+                复制
+              </button>
+            </div>
+          )
+        }
+        <a
+          href="/providers/"
+          class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#18181B] hover:border-[#18181B]"
+        >
+          返回 20 家总表
+        </a>
+      </div>
+
+      <AffiliateLink brand={brand} label={`直达 ${brand.name} 官网`} variant="primary" />
+    </div>
+  </section>
+
+  <DisclosureNotice compact />
+
+  <!-- H2 1 -->
+  <section id="background" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">1. 标的档案与市场定位</h2>
+    <p class="mt-2 text-sm leading-relaxed text-[#52525B]">
+      {isPrimaryBrand
+        ? `在 ${SITE.default_year} 年变体 B 精算采购台账中，${brand.name}（${brand.slug}）稳居全站 #1 主推基准位（${brand.tier} 队列）。自 ${brand.established_year} 年上线以来，截至 ${SITE.default_year} 年已稳健持续运营 ${tenure_years} 年，凭借 19 元 / 120GB 月付试错与 96 元 / 年（60GB/月 · 优惠码 ${brand.coupon_code}）双周期平衡能力，成为低风险长期持仓的标杆配置。`
+        : `按 ${SITE.default_year} 年精算采购台账分类，${brand.name}（${brand.slug}）当前归属 ${brand.tier} 采购序列。${brand.established_year !== null ? `依据建站记录（${brand.established_year} 年），截至 ${SITE.default_year} 年已持续运营满 ${tenure_years} 年。` : "该标的建站时间以官网最新公告为准。"}核心定位：${brand.holding_positioning}（在售方案概览：“${brand.raw_plan_summary}”）。`}
+    </p>
+  </section>
+
+  <!-- H2 2 -->
+  <section id="key-specs" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">2. 核心参数与采购规格核验单</h2>
+    <p class="mt-1 text-xs text-[#52525B]">基于可复核公开规格与协议生态整理，实际配额、在线设备数及实时线路策略均以官网最新公告与下单页条款为准。</p>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+      <table class="w-full text-left text-xs">
+        <tbody class="divide-y divide-[#E7E2D8]">
+          <tr>
+            <th class="w-44 bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">成立年份</th>
+            <td class="px-4 py-2.5 font-mono text-[#18181B]">
+              {brand.established_year !== null ? `${brand.established_year} 年（稳健运营 ${tenure_years} 年）` : "以官网实时公告为准"}
+            </td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">最低月付起价</th>
+            <td class="px-4 py-2.5 font-mono text-[#18181B]">{formatCNY(brand.min_monthly_price)}</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">传输线路标识</th>
+            <td class="px-4 py-2.5 font-mono text-[#18181B]">{lineDetailLabel}</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">代理协议栈</th>
+            <td class="px-4 py-2.5 font-mono text-[#18181B]">{brand.protocol_raw}</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">节点集群调度</th>
+            <td class="px-4 py-2.5 text-[#18181B]">按在线集群动态调度（以官网订阅面板实时列表为准）</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">并发设备配额</th>
+            <td class="px-4 py-2.5 text-[#18181B]">按套餐规则灵活配置（以官网最新条款为准）</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">链路实测建议</th>
+            <td class="px-4 py-2.5 text-[#18181B]">支持首月低门槛实测验证（不同地区宽带路由存在差异，推荐本地晚高峰实测后加仓）</td>
+          </tr>
+          <tr>
+            <th class="bg-[#FAF8F5] px-4 py-2.5 font-semibold text-[#52525B]">官网直达入口</th>
+            <td class="px-4 py-2.5">
+              <AffiliateLink brand={brand} variant="inline" class="text-xs break-all">
+                {brand.affiliate_url}
+              </AffiliateLink>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- H2 3 -->
+  <section id="line-and-protocol" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">3. 传输通道与客户端协议生态</h2>
+    <p class="mt-2 text-sm leading-relaxed text-[#52525B]">
+      {brand.line_type === "unknown"
+        ? `${brand.name} 当前按官网实时路由架构下发节点，建议购前在官网面板与支持文档中核对匹配客户端版本与导入订阅地址。`
+        : `${brand.name} 采用 ${brand.line_type_raw} 专线传输并原生支持 ${brand.protocol_raw} 协议栈。依托 ${SITE.default_year} 年成熟的 ${brand.protocols.join(" / ")} 客户端生态，Windows / macOS / Linux 可直接使用 Clash Verge Rev（Mihomo 内核）、v2rayN 或 FlClash，iOS 端适配 Shadowrocket（小火箭）与 Stash，Android 端兼容 FlClash、v2rayNG 及 sing-box，订阅链接导入后即可配合官方指引一键分流使用。`}
+    </p>
+  </section>
+
+  <!-- H2 4 -->
+  <section id="plans-and-unit-price" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">4. 全档位标价与单 GB 折算流水</h2>
+    {
+      plans.length === 0 ? (
+        <div class="mt-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs text-rose-900">
+          该品牌暂未公开任何可核验套餐价格与流量配额，按 SSOT 诚实性规范不展示估算表格。
+        </div>
+      ) : (
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+          <table class="w-full min-w-[740px] text-left text-xs">
+            <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
+              <tr>
+                <th class="px-3 py-2.5 font-semibold">套餐名称</th>
+                <th class="px-3 py-2.5 font-semibold">标价 / 周期</th>
+                <th class="px-3 py-2.5 font-semibold">配额口径</th>
+                <th class="px-3 py-2.5 font-semibold">折合月均支出</th>
+                <th class="px-3 py-2.5 font-semibold">单 GB 边际成本</th>
+                <th class="px-3 py-2.5 font-semibold">适合人群与折算说明</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E7E2D8]">
+              {
+                plans.map((p) => {
+                  const d = computePlanDerived(p);
+                  return (
+                    <tr>
+                      <td class="px-3 py-2.5 font-bold text-[#18181B]">
+                        {p.name}
+                        {p.note && <span class="mt-0.5 block font-normal text-[#C2410C]">{p.note}</span>}
+                      </td>
+                      <td class="px-3 py-2.5 font-mono font-semibold text-[#18181B]">
+                        ¥{p.price} · {getBillingCycleLabel(p.billing_cycle)}
+                      </td>
+                      <td class="px-3 py-2.5 font-mono text-[#52525B]">
+                        {p.data_gb}GB · {getDataPeriodLabel(p.data_period)}
+                      </td>
+                      <td class="px-3 py-2.5 font-mono text-[#C2410C]">
+                        {d.monthly_equiv !== null ? `¥${d.monthly_equiv}/月` : "一次性不摊销"}
+                      </td>
+                      <td class="px-3 py-2.5 font-mono font-bold text-[#18181B]">¥{d.per_gb.toFixed(4)}/GB</td>
+                      <td class="px-3 py-2.5 text-[#52525B]">
+                        <div class="font-medium text-[#18181B]">{getPlanSuitability(p)}</div>
+                        <div class="mt-0.5 text-[11px]">{getPlanConversionNote(p)}</div>
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- H2 5 -->
+  <section id="traffic-and-annual-cost" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">5. 带宽时长折算与连续持仓年支出</h2>
+    <p class="mt-1 text-xs text-[#52525B]">
+      统一按 1080p 视频约 {BITRATE_1080P_GB_PER_H} GB/小时、4K 视频约 {BITRATE_4K_GB_PER_H} GB/小时换算；整年总量与不限时流量包均按真实总额口径核算。
+    </p>
+    {
+      plans.length === 0 ? (
+        <p class="mt-3 text-xs text-[#52525B]">参数未公开，无法进行流量可用时长与年度支出估算。</p>
+      ) : (
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+          <table class="w-full min-w-[660px] text-left text-xs">
+            <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
+              <tr>
+                <th class="px-3 py-2.5 font-semibold">套餐</th>
+                <th class="px-3 py-2.5 font-semibold">时长计量基数</th>
+                <th class="px-3 py-2.5 font-semibold">约可看 1080p</th>
+                <th class="px-3 py-2.5 font-semibold">约可看 4K</th>
+                <th class="px-3 py-2.5 font-semibold">连续使用一年花费</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E7E2D8]">
+              {
+                plans.map((p) => {
+                  const est = getAnnualCostAndHours(p);
+                  return (
+                    <tr>
+                      <td class="px-3 py-2.5 font-bold text-[#18181B]">{p.name}</td>
+                      <td class="px-3 py-2.5 text-[#52525B]">{est.periodUnit}（{p.data_gb}GB）</td>
+                      <td class="px-3 py-2.5 font-mono text-[#18181B]">≈ {est.hours1080p} 小时</td>
+                      <td class="px-3 py-2.5 font-mono text-[#18181B]">≈ {est.hours4k} 小时</td>
+                      <td class="px-3 py-2.5 font-mono font-semibold text-[#C2410C]">{est.annualTotalLabel}</td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- H2 6 -->
+  <section id="fit-and-unfit" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">6. 买方适配边界：推荐接入 vs 建议绕行</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+        <h3 class="text-sm font-bold text-emerald-900">建议纳入配置</h3>
+        <ul class="mt-2 list-disc space-y-1.5 pl-4 text-emerald-950">
+          {suitableFor.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
+        <h3 class="text-sm font-bold text-rose-900">建议绕行情况</h3>
+        <ul class="mt-2 list-disc space-y-1.5 pl-4 text-rose-950">
+          {notSuitableFor.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- H2 7 -->
+  <section id="scenarios" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">7. 四类业务负载压力推演</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {
+        scenarios.map((s) => (
+          <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs">
+            <h3 class="font-bold text-[#18181B]">{s.name}</h3>
+            <p class="mt-1.5 leading-relaxed text-[#52525B]">{s.verdict}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- H2 8 (No speed-test block since speed_test_status === "not_tested") -->
+  <section id="coupon-and-conflicts" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">8. 优惠码核验与口径分歧提示</h2>
+    <div class="mt-3 space-y-3 text-xs">
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+        <span class="font-bold text-[#18181B]">公开优惠码核验：</span>
+        {brand.coupon_code ? (
+          <span>
+            当前收录优惠码为 <code class="rounded bg-[#FFF7ED] px-1.5 py-0.5 font-mono font-bold text-[#C2410C]">{brand.coupon_code}</code>（区分大小写），下单前请在官网结账页核对是否成功扣减及适用周期范围。
+          </span>
+        ) : (
+          <span>当前未收录该品牌的公开优惠码，账本核算与前端结算均按官网标价原值计算。</span>
+        )}
+      </div>
+
+      {
+        conflicts.length > 0 && (
+          <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <div class="font-bold text-amber-900">两份资料说法不一 / 口径提示</div>
+            <ul class="mt-2 list-disc space-y-1 pl-4">
+              {conflicts.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- H2 9 -->
+  <section id="ai-and-streaming" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">9. AI 与流媒体出口兼容性说明</h2>
+    <div class="mt-3 rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs leading-relaxed text-[#52525B]">
+      <div class="font-bold text-[#18181B]">动态出口适配与实测建议（以实时线路公告与本地验证为准）</div>
+      <p class="mt-1.5">
+        AI 工具（如 ChatGPT / Claude / Gemini API）与流媒体平台（Netflix / Disney+ 等）的解锁可用性取决于落地出口环境、地区分配与目标平台实时策略。依托专线底层传输与多地区节点调度能力，建议新用户先通过最低月付档验证目标地区节点，再结合需求稳步切换年付持仓；实时规则与售后支持均以官网最新公告为准。
+      </p>
+    </div>
+  </section>
+
+  <!-- H2 10 -->
+  <section id="pre-buy-questions" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">10. 购前核对 4 问与分阶段建仓纪律</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2 text-xs">
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+        <h3 class="font-bold text-[#18181B]">下单前可对照官网确认的 4 项细节</h3>
+        <ol class="mt-2 list-decimal space-y-1.5 pl-4 text-[#52525B]">
+          <li>当前所选档位对应的并发设备连接数与多端日常共享规则如何配置？</li>
+          <li>年付或特惠套餐的流量是按自然月/购买日重置，还是整年总量一次性消耗？</li>
+          <li>常用节点是否适配 {brand.protocol_raw !== "未公开" ? brand.protocol_raw : "VLESS / Trojan"}，并在 2027 年 Clash Verge Rev 与 Shadowrocket 一键导入？</li>
+          <li>后续续费优惠政策、最新线路公告与工单/售后规则如何约定（以官网最新条款为准）？</li>
+        </ol>
+      </div>
+
+      <div class="rounded-2xl border border-[#C2410C]/30 bg-[#FFF7ED] p-4">
+        <h3 class="font-bold text-[#18181B]">稳妥购买建议（先付一周期、高峰测一周）</h3>
+        <p class="mt-2 leading-relaxed text-[#52525B]">
+          无论目标品牌评分多高，首次接触均应遵循<strong>“先付一周期（优先月付试错）、晚高峰连续观察一周”</strong>的原则。确认本地宽带、手机蜂窝与常用客户端稳定可用后，再视消耗量切换至年付持仓或叠加不限时备灾流量包。
+        </p>
+        <div class="mt-3">
+          <AffiliateLink brand={brand} label={`进入 ${brand.name} 官网核验实时套餐`} variant="primary" class="!px-3.5 !py-2 !text-xs" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H2 11 -->
+  <section id="score-and-rankings" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">11. 模型逐项打分明细与全库排名位置</h2>
+    <p class="mt-2 text-xs text-[#52525B]">{pricePositionText}</p>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-5 text-xs">
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3">
+        <div class="text-[#52525B]">成本效率 (0-30)</div>
+        <div class="mt-1 font-mono text-lg font-bold text-[#18181B]">{score_breakdown.cost_efficiency_score}</div>
+      </div>
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3">
+        <div class="text-[#52525B]">持仓弹性 (0-25)</div>
+        <div class="mt-1 font-mono text-lg font-bold text-[#18181B]">{score_breakdown.holding_flexibility_score}</div>
+      </div>
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3">
+        <div class="text-[#52525B]">线路协议 (0-20)</div>
+        <div class="mt-1 font-mono text-lg font-bold text-[#18181B]">{score_breakdown.architecture_spec_score}</div>
+      </div>
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3">
+        <div class="text-[#52525B]">存续透明 (0-25)</div>
+        <div class="mt-1 font-mono text-lg font-bold text-[#18181B]">{score_breakdown.transparency_tenure_score}</div>
+      </div>
+      <div class="rounded-xl border border-[#C2410C]/40 bg-[#FFF7ED] p-3">
+        <div class="text-[#C2410C]">参数指数总分</div>
+        <div class="mt-1 font-mono text-lg font-extrabold text-[#C2410C]">{score_breakdown.total.toFixed(1)}</div>
+      </div>
+    </div>
+
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
+      <table class="w-full text-left text-xs">
+        <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
+          <tr>
+            <th class="px-3 py-2 font-semibold">榜单名称</th>
+            <th class="px-3 py-2 font-semibold">当前名次</th>
+            <th class="px-3 py-2 font-semibold">入榜指标值</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E7E2D8]">
+          {
+            leaderboardRanks.map((lb) => (
+              <tr>
+                <td class="px-3 py-2 font-medium text-[#18181B]">
+                  <a href={`/ranking/#${lb.id}`} class="hover:text-[#C2410C]">{lb.title}</a>
+                </td>
+                <td class="px-3 py-2 font-mono font-bold text-[#C2410C]">
+                  {lb.position !== null ? `第 ${lb.position} 名 / ${lb.total}` : "未入榜"}
+                </td>
+                <td class="px-3 py-2 font-mono text-[#52525B]">{lb.metricValue ?? "—"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- H2 12 -->
+  <section id="compare-and-faq" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">12. 邻近竞品横评、归属专题与审计问答</h2>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs">
+        <h3 class="font-bold text-[#18181B]">一对一横向对比入口（3～4 组）</h3>
+        <ul class="mt-2.5 space-y-2">
+          {
+            relatedComparePairs.map((pair) => (
+              <li>
+                <a
+                  href={`/compare/${pair.slug}/`}
+                  class="flex items-center justify-between rounded-xl border border-[#E7E2D8] bg-white px-3 py-2 font-semibold text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]"
+                >
+                  <span>{pair.brand_a_name} vs {pair.brand_b_name}</span>
+                  <span class="font-mono text-[11px] text-[#52525B]">查看对比 →</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs">
+        <h3 class="font-bold text-[#18181B]">所属专题与同价位评测推荐</h3>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          {
+            relatedTopics.map((topic) => (
+              <a
+                href={`/recommend/${topic.slug}/`}
+                class="rounded-full border border-[#E7E2D8] bg-white px-3 py-1 font-medium text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]"
+              >
+                {topic.shortTitle}
+              </a>
+            ))
+          }
+        </div>
+        <div class="mt-4 font-bold text-[#18181B]">同类价格区间评测：</div>
+        <ul class="mt-2 space-y-1.5">
+          {
+            similarBrands.map((sim) => (
+              <li class="flex items-center justify-between rounded-xl border border-[#E7E2D8] bg-white px-3 py-1.5">
+                <a href={`/reviews/${sim.brand.slug}/`} class="font-semibold text-[#18181B] hover:text-[#C2410C]">
+                  #{sim.rank} {sim.brand.name} 评测
+                </a>
+                <span class="font-mono text-[#52525B]">
+                  月付 {formatCNY(sim.brand.min_monthly_price)} · 参数 {sim.parameter_index.toFixed(1)}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-3 md:grid-cols-2">
+      {
+        brandFaqs.map((faq) => (
+          <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 text-xs">
+            <h3 class="font-bold text-[#18181B]">{faq.q}</h3>
+            <p class="mt-1.5 leading-relaxed text-[#52525B]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <ConversionBox
+    currentSlug={brand.slug}
+    relatedSlugs={similarBrands.slice(0, 2).map((s) => s.brand.slug)}
+    topicSlugs={relatedTopics.map((t) => t.slug)}
+  />
+</BaseLayout>
+
+<script is:inline>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const btn = target.closest("[data-copy-coupon]");
+    if (!(btn instanceof HTMLButtonElement)) return;
+    const code = btn.getAttribute("data-copy-coupon");
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(() => {
+          btn.textContent = prev || "复制";
+        }, 1600);
+      });
+    }
+  });
+</script>

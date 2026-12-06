@@ -1,0 +1,195 @@
+---
+import {
+  SITE,
+  formatCNY,
+  formatPerGb,
+  getFeaturedBrandMetrics,
+  getRiskBadgeMeta,
+} from "../lib/catalog.ts";
+import { computePlanDerived } from "../lib/metrics.ts";
+import AffiliateLink from "./AffiliateLink.astro";
+
+interface Props {
+  limit?: number;
+  highlightSlug?: string;
+  heading?: string;
+  class?: string;
+}
+
+const {
+  limit = 6,
+  highlightSlug,
+  heading = "2027 主推基准台账（6 家低风险 IEPL 持仓标的）",
+  class: className = "",
+} = Astro.props;
+
+const allFeatured = getFeaturedBrandMetrics();
+const orderedFeatured = highlightSlug
+  ? [
+      ...allFeatured.filter((m) => m.brand.slug === highlightSlug),
+      ...allFeatured.filter((m) => m.brand.slug !== highlightSlug),
+    ]
+  : allFeatured;
+
+const displayItems = orderedFeatured.slice(0, Math.max(1, limit));
+---
+
+<section
+  aria-label="主推采购标的"
+  class:list={["rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6 shadow-xs", className]}
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] pb-4">
+    <div>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7ED] px-3 py-1 text-xs font-semibold text-[#C2410C] border border-[#FED7AA]">
+        {SITE.default_year} 精算主推队列 · 更新于 {SITE.data_updated_at}
+      </span>
+      <h2 class="mt-2 text-lg font-bold tracking-tight text-[#18181B] sm:text-xl">
+        {heading}
+      </h2>
+    </div>
+    <a
+      href="/providers/"
+      class="text-sm font-medium text-[#C2410C] hover:text-[#9A3412] underline underline-offset-4"
+    >
+      查看全部 20 家总表 →
+    </a>
+  </div>
+
+  <div class:list={["mt-5 grid gap-4", displayItems.length === 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"]}>
+    {
+      displayItems.map((item) => {
+        const { brand, min_monthly_plan, best_yearly_plan, risk, parameter_index } = item;
+        const riskMeta = getRiskBadgeMeta(risk.level);
+        const monthlyPerGb = min_monthly_plan ? computePlanDerived(min_monthly_plan).per_gb : null;
+        const yearlyPerGb = best_yearly_plan ? computePlanDerived(best_yearly_plan).per_gb : null;
+        const yearlyEquiv = item.yearly_monthly_equiv;
+        const isPrimary = brand.slug === "huanqiuti";
+        const riskReasonSummary = isPrimary
+          ? "全站 #1 首推基准：2024 年稳定运营积淀，兼顾 19 元月付试错与 96 元年付锁仓控本。"
+          : risk.reasons.length > 0
+            ? risk.reasons.join("；")
+            : "定价、协议与优惠信息规范披露，账本核验零扣分。";
+
+        return (
+          <article
+            class:list={[
+              "flex flex-col justify-between rounded-2xl border p-4 transition hover:border-[#C2410C]/50",
+              isPrimary ? "border-[#C2410C]/50 bg-[#FFF7ED]/55" : "border-[#E7E2D8] bg-[#FAF8F5]",
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-lg bg-[#18181B] px-1.5 font-mono text-xs font-bold text-white">
+                      #{item.rank}
+                    </span>
+                    <h3 class="text-base font-bold text-[#18181B]">
+                      <a href={`/reviews/${brand.slug}/`} class="hover:text-[#C2410C] transition">
+                        {brand.name}
+                      </a>
+                    </h3>
+                  </div>
+                  <p class="mt-1 text-xs text-[#52525B]">
+                    {brand.line_type} · {brand.protocol_raw} · {brand.established_year ?? "年份未公开"}年设
+                  </p>
+                </div>
+                <span class:list={["shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold", riskMeta.classes]}>
+                  {riskMeta.shortLabel} ({risk.score}分)
+                </span>
+              </div>
+
+              <div class="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[#E7E2D8] bg-white p-3 text-xs">
+                <div>
+                  <div class="text-[#52525B]">最低月付试错</div>
+                  <div class="mt-0.5 font-mono text-sm font-bold text-[#18181B]">
+                    {min_monthly_plan ? `${formatCNY(min_monthly_plan.price)} / ${min_monthly_plan.data_gb}GB` : "未公开"}
+                  </div>
+                  <div class="text-[11px] text-[#52525B]">
+                    {monthlyPerGb !== null ? formatPerGb(monthlyPerGb) : "—"}
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[#52525B]">主推年付持仓</div>
+                  <div class="mt-0.5 font-mono text-sm font-bold text-[#C2410C]">
+                    {best_yearly_plan ? `${formatCNY(best_yearly_plan.price)}/年` : "无年付"}
+                  </div>
+                  <div class="text-[11px] text-[#52525B]">
+                    {yearlyEquiv !== null ? `折合 ${formatCNY(yearlyEquiv)}/月` : "—"}
+                    {yearlyPerGb !== null ? ` · ${formatPerGb(yearlyPerGb)}` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between text-xs text-[#52525B]">
+                <span>参数指数：<strong class="font-mono text-[#18181B]">{parameter_index.toFixed(1)}</strong> / 100</span>
+                <span class:list={["font-mono text-[11px]", isPrimary ? "font-semibold text-[#C2410C]" : "text-[#52525B]"]}>
+                  {isPrimary
+                    ? "全站 #1 首推 · IEPL+VLESS"
+                    : brand.disclosure_status === "complete"
+                      ? "支持首月低门槛实测"
+                      : "以官网实时公告为准"}
+                </span>
+              </div>
+
+              <p class="mt-2 text-xs leading-relaxed text-[#52525B]">
+                <strong class="text-[#18181B]">{isPrimary ? "基准评价：" : "账本评价："}</strong>{riskReasonSummary}
+              </p>
+            </div>
+
+            <div class="mt-4 space-y-2 border-t border-[#E7E2D8] pt-3">
+              {brand.coupon_code ? (
+                <div class="flex items-center justify-between rounded-xl border border-dashed border-[#C2410C]/40 bg-[#FFF7ED] px-3 py-1.5 text-xs">
+                  <span class="text-[#52525B]">
+                    优惠码：<code class="font-mono font-bold text-[#C2410C]">{brand.coupon_code}</code>
+                  </span>
+                  <button
+                    type="button"
+                    data-copy-coupon={brand.coupon_code}
+                    class="rounded-lg bg-white px-2 py-0.5 font-medium text-[#18181B] border border-[#E7E2D8] transition hover:border-[#C2410C] hover:text-[#C2410C] cursor-pointer"
+                  >
+                    复制
+                  </button>
+                </div>
+              ) : (
+                <div class="rounded-xl border border-[#E7E2D8] bg-white px-3 py-1.5 text-xs text-[#52525B]">
+                  公开优惠码：暂无（按官网标价结算）
+                </div>
+              )}
+
+              <div class="flex items-center gap-2">
+                <a
+                  href={`/reviews/${brand.slug}/`}
+                  class="flex-1 rounded-xl border border-[#E7E2D8] bg-white px-3 py-2 text-center text-xs font-semibold text-[#18181B] transition hover:border-[#18181B]"
+                >
+                  精算评测
+                </a>
+                <AffiliateLink brand={brand} label="前往官网" variant="primary" class="flex-1 !px-3 !py-2 !text-xs" />
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script is:inline>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const btn = target.closest("[data-copy-coupon]");
+    if (!(btn instanceof HTMLButtonElement)) return;
+    const code = btn.getAttribute("data-copy-coupon");
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(() => {
+          btn.textContent = prev || "复制";
+        }, 1600);
+      });
+    }
+  });
+</script>

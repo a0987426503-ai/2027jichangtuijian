@@ -1,0 +1,47 @@
+---
+import { getBrandBySlug } from "../lib/catalog.ts";
+import type { Brand } from "../types/seo.ts";
+
+interface Props {
+  brand?: Brand;
+  slug?: string;
+  label?: string;
+  variant?: "primary" | "secondary" | "inline";
+  class?: string;
+}
+
+const {
+  brand,
+  slug,
+  label,
+  variant = "primary",
+  class: className = "",
+} = Astro.props;
+
+const resolvedBrand = brand ?? (slug ? getBrandBySlug(slug) : undefined);
+
+if (!resolvedBrand) {
+  throw new Error(`AffiliateLink requires a valid brand or slug (received slug="${slug ?? ""}")`);
+}
+
+const variantClasses: Record<NonNullable<Props["variant"]>, string> = {
+  primary:
+    "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#9A3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]",
+  secondary:
+    "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#18181B] bg-[#18181B] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#27272A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#18181B]",
+  inline:
+    "inline-flex items-center gap-1 font-semibold text-[#C2410C] underline decoration-[#C2410C]/40 underline-offset-4 transition hover:text-[#9A3412] hover:decoration-[#9A3412]",
+};
+
+const resolvedLabel = label ?? `直达 ${resolvedBrand.name} 官网`;
+---
+
+<a
+  href={resolvedBrand.affiliate_url}
+  target="_blank"
+  rel="nofollow sponsored noopener noreferrer"
+  data-brand-slug={resolvedBrand.slug}
+  class:list={[variantClasses[variant], className]}
+>
+  <slot>{resolvedLabel}</slot>
+</a>

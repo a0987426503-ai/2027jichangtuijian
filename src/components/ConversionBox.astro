@@ -1,0 +1,149 @@
+---
+import {
+  BRAND_METRICS,
+  RECOMMEND_TOPICS,
+  SITE,
+  formatCNY,
+  getFeaturedBrandMetrics,
+  getRiskBadgeMeta,
+} from "../lib/catalog.ts";
+import AffiliateLink from "./AffiliateLink.astro";
+
+interface Props {
+  currentSlug?: string;
+  relatedSlugs?: string[];
+  topicSlugs?: string[];
+  title?: string;
+  class?: string;
+}
+
+const {
+  currentSlug,
+  relatedSlugs,
+  topicSlugs,
+  title = "尚未敲定仓位？继续按 2027 预算与风险维度筛选",
+  class: className = "",
+} = Astro.props;
+
+const featuredList = getFeaturedBrandMetrics();
+const primaryItem =
+  featuredList.find((m) => m.brand.slug !== currentSlug) ?? featuredList[0];
+
+const fallbackRelated = BRAND_METRICS.filter(
+  (m) =>
+    m.brand.slug !== currentSlug &&
+    m.brand.slug !== primaryItem.brand.slug &&
+    m.brand.disclosure_status !== "undisclosed"
+);
+
+const resolvedRelated = relatedSlugs
+  ? relatedSlugs
+      .map((slug) => BRAND_METRICS.find((m) => m.brand.slug === slug))
+      .filter((m): m is NonNullable<typeof m> => Boolean(m))
+      .slice(0, 2)
+  : fallbackRelated.slice(0, 2);
+
+const resolvedTopics = topicSlugs
+  ? RECOMMEND_TOPICS.filter((t) => topicSlugs.includes(t.slug)).slice(0, 3)
+  : RECOMMEND_TOPICS.slice(0, 3);
+---
+
+<section
+  aria-label="继续选型与对比入口"
+  class:list={["rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6 shadow-xs", className]}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E2D8] pb-4">
+    <div>
+      <h2 class="text-lg font-bold text-[#18181B]">{title}</h2>
+      <p class="mt-1 text-xs text-[#52525B]">
+        基于 {SITE.default_year} 年 SSOT 数据源自动匹配主推标的与关联持仓备选，支持一键进入总表或一对一对比。
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+      <a href="/providers/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
+        全部品牌总表
+      </a>
+      <a href="/ranking/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
+        6 大精算榜单
+      </a>
+      <a href="/compare/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
+        一对一对比中心
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-3">
+    <div class="rounded-2xl border border-[#C2410C]/35 bg-[#FFF7ED] p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="rounded-full bg-[#C2410C] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          主推基准 · #{primaryItem.rank}
+        </span>
+        <span class:list={["rounded-full px-2 py-0.5 text-[11px] font-semibold", getRiskBadgeMeta(primaryItem.risk.level).classes]}>
+          {getRiskBadgeMeta(primaryItem.risk.level).shortLabel}
+        </span>
+      </div>
+      <h3 class="mt-2 text-base font-bold text-[#18181B]">{primaryItem.brand.name}</h3>
+      <p class="mt-1 text-xs text-[#52525B]">{primaryItem.brand.holding_positioning}</p>
+      <div class="mt-3 flex flex-wrap gap-3 font-mono text-xs text-[#18181B]">
+        <span>月付起：{formatCNY(primaryItem.brand.min_monthly_price)}</span>
+        <span>年付折合：{formatCNY(primaryItem.yearly_monthly_equiv)}/月</span>
+      </div>
+      <div class="mt-3 flex items-center gap-2">
+        <a
+          href={`/reviews/${primaryItem.brand.slug}/`}
+          class="rounded-xl border border-[#E7E2D8] bg-white px-3 py-2 text-xs font-semibold text-[#18181B] hover:border-[#18181B]"
+        >
+          查看评测
+        </a>
+        <AffiliateLink brand={primaryItem.brand} label="直达官网" variant="primary" class="!px-3 !py-2 !text-xs" />
+      </div>
+    </div>
+
+    {
+      resolvedRelated.map((rel) => {
+        const riskMeta = getRiskBadgeMeta(rel.risk.level);
+        return (
+          <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#18181B] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                关联备选 · #{rel.rank}
+              </span>
+              <span class:list={["rounded-full px-2 py-0.5 text-[11px] font-semibold", riskMeta.classes]}>
+                {riskMeta.shortLabel}
+              </span>
+            </div>
+            <h3 class="mt-2 text-base font-bold text-[#18181B]">{rel.brand.name}</h3>
+            <p class="mt-1 text-xs text-[#52525B]">{rel.brand.holding_positioning}</p>
+            <div class="mt-3 flex flex-wrap gap-3 font-mono text-xs text-[#18181B]">
+              <span>月付起：{formatCNY(rel.brand.min_monthly_price)}</span>
+              <span>参数指数：{rel.parameter_index.toFixed(1)}</span>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <a
+                href={`/reviews/${rel.brand.slug}/`}
+                class="rounded-xl border border-[#E7E2D8] bg-white px-3 py-2 text-xs font-semibold text-[#18181B] hover:border-[#18181B]"
+              >
+                查看评测
+              </a>
+              <AffiliateLink brand={rel.brand} label="访问官网" variant="secondary" class="!px-3 !py-2 !text-xs" />
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E7E2D8] pt-3 text-xs">
+    <span class="font-semibold text-[#18181B]">相关 2027 采购专题：</span>
+    {
+      resolvedTopics.map((topic) => (
+        <a
+          href={`/recommend/${topic.slug}/`}
+          class="rounded-full border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1 text-[#52525B] transition hover:border-[#C2410C] hover:text-[#C2410C]"
+        >
+          {topic.shortTitle}
+        </a>
+      ))
+    }
+  </div>
+</section>

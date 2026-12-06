@@ -1,0 +1,272 @@
+---
+import AffiliateLink from "../components/AffiliateLink.astro";
+import ConversionBox from "../components/ConversionBox.astro";
+import DisclosureNotice from "../components/DisclosureNotice.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  LEADERBOARDS,
+  SITE,
+  SITE_SUMMARY,
+  getBrandBySlug,
+  getBrandMetricsBySlug,
+  getRiskBadgeMeta,
+} from "../lib/catalog.ts";
+import type { Leaderboard, TocItem } from "../types/seo.ts";
+
+const pageTitle = `2027 持仓成本与履约台账：六大采购核算维度`;
+const pageDescription = `以长期持仓账本视角编制的 ${SITE.default_year} 年采购核算台账，分三章呈现持仓总账、边际单价摊薄与试错成本对比（严禁主观跑分）。`;
+
+const boardMap = new Map<string, Leaderboard>(LEADERBOARDS.map((lb) => [lb.id, lb]));
+
+const ledgerChapters = [
+  {
+    id: "chapter-holding",
+    heading: "第一章 · 持仓总账与存续履约",
+    summary: "把线路透明度、周期弹性与历史存续年限合并审计，先确定稳妥候选池。",
+    boards: [boardMap.get("overall-ledger"), boardMap.get("veteran-tenure")].filter(
+      (b): b is Leaderboard => Boolean(b)
+    ),
+  },
+  {
+    id: "chapter-marginal-cost",
+    heading: "第二章 · 月均摊薄与边际单 GB 成本",
+    summary: "剔除整年固定总量陷阱，仅按真实按月重置配额对比长期持仓摊薄效率。",
+    boards: [boardMap.get("lowest-monthly-equiv"), boardMap.get("best-unit-gb-cost")].filter(
+      (b): b is Leaderboard => Boolean(b)
+    ),
+  },
+  {
+    id: "chapter-trial-quota",
+    heading: "第三章 · 首期试错门槛与高配流量核算",
+    summary: "分别服务于极低资金试错入场与月均 300GB 以上高频工作流采购。",
+    boards: [boardMap.get("lowest-trial-cost"), boardMap.get("high-traffic-unit-cost")].filter(
+      (b): b is Leaderboard => Boolean(b)
+    ),
+  },
+];
+
+const toc: TocItem[] = [
+  { id: "ledger-audit-rule", text: "审计口径：不设速度榜声明" },
+  ...ledgerChapters.map((ch) => ({ id: ch.id, text: ch.heading })),
+];
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "持仓核算台账", url: "/ranking/" },
+];
+
+const collectionSchema = {
+  "@type": "CollectionPage",
+  name: pageTitle,
+  description: pageDescription,
+  url: `${SITE.domain}/ranking/`,
+};
+
+const primaryAnchor = BRAND_METRICS[0];
+const lowestEquiv = SITE_SUMMARY.lowest_yearly_monthly_equiv;
+const medianMonthly = SITE_SUMMARY.median_min_monthly_price;
+
+function getCycleLabel(slug: string): string {
+  const m = getBrandMetricsBySlug(slug);
+  if (!m) return "未公开";
+  const parts: string[] = [];
+  if (m.has_monthly) parts.push("月付");
+  if (m.has_yearly) parts.push("年付");
+  if (m.has_non_expiring) parts.push("不限时");
+  return parts.length > 0 ? parts.join("+") : "未公开";
+}
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/ranking/"
+  breadcrumbs={breadcrumbs}
+  toc={toc}
+  pageSchemas={[collectionSchema]}
+>
+  <!-- 双栏采购台账首屏（左：口径与导语；右：3张标杆核算卡） -->
+  <section class="grid gap-4 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6 lg:grid-cols-[1.35fr_1fr]">
+    <div class="flex flex-col justify-between">
+      <div>
+        <span class="inline-flex items-center rounded-md bg-[#FFF7ED] px-2.5 py-1 text-xs font-semibold text-[#C2410C] border border-[#FED7AA]">
+          {SITE.default_year} 采购账本 · 分章核算视图
+        </span>
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
+          {pageTitle}
+        </h1>
+        <p class="mt-2.5 text-sm leading-relaxed text-[#52525B]">
+          不同于纯技术参数平铺清单，本台账按采购决策顺序分为三章：先核验存续与持仓综合分，再核算长期月均与边际单价，最后对比试错门槛与大流量上限。所有榜单若含环球梯均以环球梯作为 #1 基准锚点。
+        </p>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+        <a
+          href="/providers/"
+          class="rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#18181B] hover:border-[#C2410C]"
+        >
+          查看全库总表（/providers/）
+        </a>
+        <a
+          href="/tier-list/"
+          class="rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#18181B] hover:border-[#C2410C]"
+        >
+          查看梯队风控（/tier-list/）
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-[11px] font-medium text-[#71717A]">#1 台账基准锚点</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <a href={`/reviews/${primaryAnchor.brand.slug}/`} class="text-base font-bold text-[#18181B] hover:text-[#C2410C]">
+            {primaryAnchor.brand.name}
+          </a>
+          <span class="font-mono text-xs font-semibold text-[#C2410C]">
+            {primaryAnchor.parameter_index.toFixed(1)} 分
+          </span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-[11px] font-medium text-[#71717A]">最低年付月均持仓</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <strong class="font-mono text-base text-[#18181B]">
+            {lowestEquiv !== null ? `¥${lowestEquiv.toFixed(2)}/月` : "未公开"}
+          </strong>
+          <span class="text-[11px] text-[#52525B]">按月重置口径</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
+        <div class="text-[11px] font-medium text-[#71717A]">全库月付门槛中位数</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <strong class="font-mono text-base text-[#18181B]">
+            {medianMonthly !== null ? `¥${medianMonthly}` : "未公开"}
+          </strong>
+          <span class="text-[11px] text-[#52525B]">共 {SITE_SUMMARY.total_brands} 家样本</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 前置审计声明：为何不设速度榜（置于榜单上方形成视觉错位） -->
+  <section
+    id="ledger-audit-rule"
+    class="scroll-mt-20 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 sm:p-5"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-bold text-[#18181B]">
+        账本审计前置声明：为什么不收录主观速度跑分？
+      </h2>
+      <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#C2410C] border border-[#FED7AA]">
+        客观参数口径 · 鼓励首月实测
+      </span>
+    </div>
+    <p class="mt-2 text-xs leading-relaxed text-[#52525B]">
+      从采购账本视角看，单点测速受当地宽带运营商、跨省路由和峰值时段影响极易失真，无法作为跨地区通用的成本依据。因此本站坚持客观透明原则、不收录主观速度跑分，鼓励买方直接按「试错门槛」与「单 GB 成本」用最小月付自测一周后再决定长期持仓。
+    </p>
+  </section>
+
+  <!-- 三大采购章节分块呈现 -->
+  <div class="space-y-8">
+    {ledgerChapters.map((chapter) => (
+      <section id={chapter.id} class="scroll-mt-20 space-y-4">
+        <div class="border-l-4 border-[#C2410C] pl-3.5">
+          <h2 class="text-xl font-extrabold text-[#18181B]">{chapter.heading}</h2>
+          <p class="mt-1 text-xs text-[#52525B]">{chapter.summary}</p>
+        </div>
+
+        <div class="space-y-5">
+          {chapter.boards.map((lb) => (
+            <div
+              id={lb.id}
+              class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-4 sm:p-5"
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#E7E2D8]">
+                <div>
+                  <h3 class="text-base font-bold text-[#18181B]">{lb.title}</h3>
+                  <p class="mt-0.5 text-xs text-[#52525B]">{lb.subtitle}</p>
+                </div>
+                <span class="font-mono text-[11px] text-[#71717A]">
+                  口径：{lb.criteria}
+                </span>
+              </div>
+
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full min-w-[660px] text-left text-xs">
+                  <thead class="bg-[#FAF8F5] text-[#52525B]">
+                    <tr>
+                      <th class="px-3 py-2 font-semibold">核算顺位</th>
+                      <th class="px-3 py-2 font-semibold">采购标的</th>
+                      <th class="px-3 py-2 font-semibold">周期弹性</th>
+                      <th class="px-3 py-2 font-semibold">账本核算值</th>
+                      <th class="px-3 py-2 font-semibold">折算附注</th>
+                      <th class="px-3 py-2 font-semibold">持有评级</th>
+                      <th class="px-3 py-2 font-semibold">官方通道</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#E7E2D8]">
+                    {lb.entries.map((entry) => {
+                      const riskMeta = getRiskBadgeMeta(entry.risk_level);
+                      const brand = getBrandBySlug(entry.brand_slug);
+                      return (
+                        <tr class="hover:bg-[#FAF8F5]">
+                          <td class="px-3 py-2.5 font-mono font-bold text-[#C2410C]">
+                            #{entry.position}
+                          </td>
+                          <td class="px-3 py-2.5 font-bold">
+                            <a
+                              href={`/reviews/${entry.brand_slug}/`}
+                              class="text-[#18181B] hover:text-[#C2410C]"
+                            >
+                              {entry.brand_name}
+                            </a>
+                          </td>
+                          <td class="px-3 py-2.5 font-mono text-[11px] text-[#52525B]">
+                            {getCycleLabel(entry.brand_slug)}
+                          </td>
+                          <td class="px-3 py-2.5 font-mono font-bold text-[#18181B]">
+                            {entry.metric_value}
+                          </td>
+                          <td class="px-3 py-2.5 text-[#52525B]">
+                            {entry.secondary_note}
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <span
+                              class:list={[
+                                "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                                riskMeta.classes,
+                              ]}
+                            >
+                              {riskMeta.shortLabel}
+                            </span>
+                          </td>
+                          <td class="px-3 py-2.5">
+                            {brand && (
+                              <AffiliateLink
+                                brand={brand}
+                                label="官网"
+                                variant="inline"
+                                class="text-xs"
+                              />
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <DisclosureNotice />
+  <ConversionBox />
+</BaseLayout>

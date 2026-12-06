@@ -1,0 +1,131 @@
+---
+import AffiliateLink from "../components/AffiliateLink.astro";
+import ConversionBox from "../components/ConversionBox.astro";
+import DisclosureNotice from "../components/DisclosureNotice.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  SITE,
+  SITE_SUMMARY,
+  formatCNY,
+  formatPerGb,
+  getRiskBadgeMeta,
+} from "../lib/catalog.ts";
+import { pinPrimaryFeaturedFirst } from "../lib/metrics.ts";
+
+const pageTitle = `2027 机场风险梯队分级（Tier List）：按风险等级与参数指数分组`;
+const pageDescription = `将全部 ${SITE_SUMMARY.total_brands} 家品牌按低风险（0-1分）、中风险（2-3分）、高风险（≥4分）分为三级梯队，同级内按参数指数降序排列。`;
+
+const sortByIndexDesc = (a: (typeof BRAND_METRICS)[number], b: (typeof BRAND_METRICS)[number]) => {
+  if (b.parameter_index !== a.parameter_index) return b.parameter_index - a.parameter_index;
+  return a.rank - b.rank;
+};
+
+const lowTier = pinPrimaryFeaturedFirst(
+  BRAND_METRICS.filter((m) => m.risk.level === "low").sort(sortByIndexDesc),
+  (m) => m.brand.slug
+);
+const mediumTier = BRAND_METRICS.filter((m) => m.risk.level === "medium").sort(sortByIndexDesc);
+const highTier = BRAND_METRICS.filter((m) => m.risk.level === "high").sort(sortByIndexDesc);
+
+const tierGroups = [
+  {
+    id: "tier-low",
+    title: `第一级 · 低风险稳健梯队（${lowTier.length} 家）`,
+    rule: "风险评分 0～1 分：成立时间较早或核心定价、线路协议与优惠缓冲披露完整。",
+    items: lowTier,
+    badgeClass: getRiskBadgeMeta("low").classes,
+  },
+  {
+    id: "tier-medium",
+    title: `第二级 · 中风险观察梯队（${mediumTier.length} 家）`,
+    rule: "风险评分 2～3 分：通常触发 1～2 年短存续、无年付/无优惠码或整年总量口径提醒。",
+    items: mediumTier,
+    badgeClass: getRiskBadgeMeta("medium").classes,
+  },
+  {
+    id: "tier-high",
+    title: `第三级 · 高风险审慎梯队（${highTier.length} 家）`,
+    rule: "风险评分 ≥ 4 分：存在参数未公开或 2027 新设站叠加高单价/缺优惠码等多重扣分，不建议直接重仓年付。",
+    items: highTier,
+    badgeClass: getRiskBadgeMeta("high").classes,
+  },
+];
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "风险梯队分级", url: "/tier-list/" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tier-list/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+    <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
+      {SITE.default_year} 风险分级 · 动态分组（同级按参数指数排序）
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#52525B]">
+      全库 {SITE_SUMMARY.total_brands} 家分布：低风险 <strong>{lowTier.length}</strong> 家、中风险 <strong>{mediumTier.length}</strong> 家、高风险 <strong>{highTier.length}</strong> 家。详细扣分项规则见 <a href="/methodology/" class="font-semibold text-[#C2410C] underline underline-offset-4">评分与风控方法论</a>。
+    </p>
+  </section>
+
+  <DisclosureNotice compact />
+
+  <div class="space-y-6">
+    {
+      tierGroups.map((group) => (
+        <section id={group.id} class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E2D8] pb-3">
+            <div>
+              <h2 class="text-xl font-bold text-[#18181B]">{group.title}</h2>
+              <p class="mt-1 text-xs text-[#52525B]">{group.rule}</p>
+            </div>
+            <span class:list={["rounded-full px-3 py-1 text-xs font-semibold", group.badgeClass]}>
+              {group.items.length} 家
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {
+              group.items.map((m) => (
+                <article class="flex flex-col justify-between rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <a href={`/reviews/${m.brand.slug}/`} class="text-base font-bold text-[#18181B] hover:text-[#C2410C]">
+                        {m.brand.name}
+                      </a>
+                      <span class="font-mono text-xs font-bold text-[#C2410C]">
+                        {m.parameter_index.toFixed(1)} 分
+                      </span>
+                    </div>
+                    <div class="mt-1 font-mono text-[11px] text-[#52525B]">
+                      月付 {formatCNY(m.brand.min_monthly_price)} · 循环单价 {formatPerGb(m.best_cyclic_per_gb)} · {m.brand.established_year ?? "年份未知"}
+                    </div>
+                    <p class="mt-2 text-xs leading-relaxed text-[#52525B]">
+                      {m.risk.reasons.length > 0 ? m.risk.reasons.join("；") : "参数完整披露，0 项风险扣分"}
+                    </p>
+                  </div>
+                  <div class="mt-3 flex items-center gap-2 border-t border-[#E7E2D8] pt-3">
+                    <a href={`/reviews/${m.brand.slug}/`} class="flex-1 rounded-xl border border-[#E7E2D8] bg-white px-2.5 py-1.5 text-center text-xs font-semibold text-[#18181B] hover:border-[#18181B]">
+                      评测
+                    </a>
+                    <AffiliateLink brand={m.brand} label="官网" variant="primary" class="flex-1 !px-2.5 !py-1.5 !text-xs" />
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <ConversionBox />
+</BaseLayout>

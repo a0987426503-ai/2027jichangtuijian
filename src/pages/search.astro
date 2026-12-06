@@ -1,0 +1,201 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  CLIENTS,
+  ISSUE_TOPICS,
+  POSTS,
+  RECOMMEND_TOPICS,
+  SITE,
+  TUTORIALS,
+  formatCNY,
+  getArticleUrl,
+} from "../lib/catalog.ts";
+
+const pageTitle = `站内即时搜索（${SITE.default_year} 品牌、套餐、专题、客户端与排障）`;
+const pageDescription = `基于静态 JSON 索引的前端即时检索工具，快速定位 ${SITE.default_year} 年全部机场品牌评测、套餐优惠码、专题与客户端排障文章。`;
+
+interface SearchDoc {
+  type: string;
+  title: string;
+  url: string;
+  meta: string;
+  keywords: string;
+}
+
+const searchDocs: SearchDoc[] = [
+  ...BRAND_METRICS.map((m) => ({
+    type: "品牌评测",
+    title: `${m.brand.name} (${m.brand.slug}) 评测 ${SITE.default_year}`,
+    url: `/reviews/${m.brand.slug}/`,
+    meta: `月付起 ${formatCNY(m.brand.min_monthly_price)} · ${m.brand.line_type_raw} · ${m.brand.protocol_raw} · 风险 ${m.risk.level.toUpperCase()}`,
+    keywords: `${m.brand.name} ${m.brand.slug} ${m.brand.coupon_code ?? ""} ${m.brand.line_type_raw} ${m.brand.protocol_raw} ${m.brand.raw_plan_summary}`,
+  })),
+  ...RECOMMEND_TOPICS.map((t) => ({
+    type: "采购专题",
+    title: t.title,
+    url: `/recommend/${t.slug}/`,
+    meta: t.description,
+    keywords: `${t.title} ${t.targetKeyword} ${t.coveredKeywords.join(" ")}`,
+  })),
+  ...POSTS.map((p) => ({
+    type: p.channel === "issues" ? "排障指南" : "深度指南",
+    title: p.title,
+    url: getArticleUrl(p),
+    meta: `${p.category} · 更新：${p.updated_at}`,
+    keywords: `${p.title} ${p.summary} ${p.target_keywords.join(" ")}`,
+  })),
+  ...TUTORIALS.map((t) => ({
+    type: "配置教程",
+    title: t.title,
+    url: getArticleUrl(t),
+    meta: `耗时约 ${t.estimated_minutes} 分钟 · 更新：${t.updated_at}`,
+    keywords: `${t.title} ${t.summary} ${t.target_keywords.join(" ")}`,
+  })),
+  ...CLIENTS.map((c) => ({
+    type: "客户端",
+    title: `${c.name}（${c.platforms.join(" / ")}）`,
+    url: `/clients/${c.slug}/`,
+    meta: `支持协议：${c.supported_protocols.join(" / ")}`,
+    keywords: `${c.name} ${c.platforms.join(" ")} ${c.supported_protocols.join(" ")}`,
+  })),
+  ...ISSUE_TOPICS.map((i) => ({
+    type: "排障指南",
+    title: i.title,
+    url: `/issues/${i.slug}/`,
+    meta: i.summary,
+    keywords: `${i.title} ${i.summary}`,
+  })),
+];
+
+const serializedDocs = JSON.stringify(searchDocs).replace(/</g, "\\u003c");
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "站内搜索", url: "/search/" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  breadcrumbs={breadcrumbs}
+  noindex={true}
+>
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+    <h1 class="text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-2 text-sm text-[#52525B]">
+      支持搜索品牌名、优惠码（如 <code class="font-mono text-xs">HQ66</code>）、协议（VLESS / Trojan）、专线（IEPL / IPLC）、客户端（Clash / Shadowrocket / v2rayN）或排障关键词。
+    </p>
+
+    <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="输入关键词即时检索，例如：IEPL、96元、不限时、Trojan、Clash..."
+        class="w-full rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-4 py-2.5 text-sm text-[#18181B] focus:border-[#C2410C] focus:outline-none"
+      />
+      <select
+        id="search-type"
+        class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-medium text-[#18181B] focus:border-[#C2410C] focus:outline-none"
+      >
+        <option value="all">全部类型（{searchDocs.length}）</option>
+        <option value="品牌评测">品牌评测</option>
+        <option value="采购专题">采购专题</option>
+        <option value="深度指南">深度指南</option>
+        <option value="配置教程">配置教程</option>
+        <option value="客户端">客户端</option>
+        <option value="排障指南">排障指南</option>
+      </select>
+    </div>
+
+    <div id="search-count" class="mt-3 font-mono text-xs text-[#52525B]">
+      当前共索引 {searchDocs.length} 条数据
+    </div>
+  </section>
+
+  <section id="search-results" class="grid gap-3 md:grid-cols-2">
+    {
+      searchDocs.slice(0, 12).map((doc) => (
+        <a
+          href={doc.url}
+          class="block rounded-2xl border border-[#E7E2D8] bg-white p-4 transition hover:border-[#C2410C]"
+        >
+          <span class="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-semibold text-[#C2410C]">
+            {doc.type}
+          </span>
+          <h2 class="mt-2 text-sm font-bold text-[#18181B]">{doc.title}</h2>
+          <p class="mt-1 text-xs text-[#52525B]">{doc.meta}</p>
+        </a>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<script type="application/json" id="search-index-data" set:html={serializedDocs} />
+
+<script is:inline>
+  (() => {
+    const dataEl = document.getElementById("search-index-data");
+    const inputEl = document.getElementById("search-input");
+    const typeEl = document.getElementById("search-type");
+    const resultsEl = document.getElementById("search-results");
+    const countEl = document.getElementById("search-count");
+    if (!dataEl || !inputEl || !typeEl || !resultsEl || !countEl) return;
+
+    const docs = JSON.parse(dataEl.textContent || "[]");
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const q = (inputEl instanceof HTMLInputElement ? inputEl.value : "").trim().toLowerCase();
+      const t = typeEl instanceof HTMLSelectElement ? typeEl.value : "all";
+
+      const matched = docs.filter((doc) => {
+        if (t !== "all" && doc.type !== t) return false;
+        if (!q) return true;
+        const haystack = `${doc.title} ${doc.meta} ${doc.keywords}`.toLowerCase();
+        return q.split(/\s+/).every((part) => haystack.includes(part));
+      });
+
+      countEl.textContent = q
+        ? `命中 ${matched.length} 条结果（共 ${docs.length} 条索引）`
+        : `展示前 ${Math.min(matched.length, 24)} 条 / 共 ${matched.length} 条索引`;
+
+      const slice = q ? matched : matched.slice(0, 24);
+      if (slice.length === 0) {
+        resultsEl.innerHTML =
+          '<div class="md:col-span-2 rounded-2xl border border-[#E7E2D8] bg-white p-6 text-center text-sm text-[#52525B]">未找到匹配内容，请尝试换用品牌名、IEPL、VLESS、Trojan 或 Clash 等关键词。</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = slice
+        .map(
+          (doc) => `
+          <a href="${escapeHtml(doc.url)}" class="block rounded-2xl border border-[#E7E2D8] bg-white p-4 transition hover:border-[#C2410C]">
+            <span class="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-semibold text-[#C2410C]">${escapeHtml(doc.type)}</span>
+            <h2 class="mt-2 text-sm font-bold text-[#18181B]">${escapeHtml(doc.title)}</h2>
+            <p class="mt-1 text-xs text-[#52525B]">${escapeHtml(doc.meta)}</p>
+          </a>`
+        )
+        .join("");
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get("q");
+    if (initialQ && inputEl instanceof HTMLInputElement) {
+      inputEl.value = initialQ;
+    }
+
+    inputEl.addEventListener("input", render);
+    typeEl.addEventListener("change", render);
+    if (initialQ) render();
+  })();
+</script>

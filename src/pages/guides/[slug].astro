@@ -1,0 +1,173 @@
+---
+import ArticleDetailBody from "../../components/ArticleDetailBody.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  CLIENTS,
+  GUIDE_POSTS,
+  GUIDE_TUTORIALS,
+  SITE,
+} from "../../lib/catalog.ts";
+import type { ArticleLayerCheck, Post, TocItem, Tutorial } from "../../types/seo.ts";
+
+export function getStaticPaths() {
+  const postPaths = GUIDE_POSTS.map((post) => ({
+    params: { slug: post.slug },
+    props: { kind: "post" as const, post, tutorial: undefined },
+  }));
+  const tutorialPaths = GUIDE_TUTORIALS.map((tutorial) => ({
+    params: { slug: tutorial.slug },
+    props: { kind: "tutorial" as const, post: undefined, tutorial },
+  }));
+  return [...postPaths, ...tutorialPaths];
+}
+
+interface Props {
+  kind: "post" | "tutorial";
+  post?: Post;
+  tutorial?: Tutorial;
+}
+
+const { kind, post, tutorial } = Astro.props;
+const title = kind === "post" ? post!.title : tutorial!.title;
+const summary = kind === "post" ? post!.summary : tutorial!.summary;
+const updatedAt = kind === "post" ? post!.updated_at : tutorial!.updated_at;
+const slug = kind === "post" ? post!.slug : tutorial!.slug;
+const targetKeywords = kind === "post" ? post!.target_keywords : tutorial!.target_keywords;
+
+const relatedClient =
+  kind === "tutorial"
+    ? CLIENTS.find((c) => c.slug === tutorial!.client_slug)
+    : undefined;
+
+const defaultLayers: ArticleLayerCheck[] = [
+  { layer: "1. 账号", check: "核对官网账号是否处于有效套餐周期内、是否触发续费或配额变更。" },
+  { layer: "2. 订阅", check: "检查订阅链接是否完整复制、是否已更新至最新节点及余量头信息。" },
+  { layer: "3. 节点", check: "切换不同地区或专线分组节点，排除单一出口临时维护或平台 IP 风控。" },
+  { layer: "4. 本机", check: "确认系统时间误差不超过 30 秒（TLS/VLESS 依赖准确系统时间）且内核已更新。" },
+  { layer: "5. 本地网络", check: "切换 Wi-Fi 与手机蜂窝热点交叉验证，排查运营商本地 QoS 或 DNS 污染。" },
+  { layer: "6. 服务商", check: "查看官网公告或提交工单确认线路割接计划，并用备用不限时包临时兜底。" },
+];
+
+const conclusion =
+  (kind === "post" ? post!.conclusion : tutorial!.conclusion) ?? summary;
+const sections = (kind === "post" ? post!.sections : tutorial!.sections) ?? [];
+const steps =
+  (kind === "post" ? post!.steps : tutorial!.steps) ?? [
+    `核对目标场景（${post!.category}）核心约束：先看月付试错门槛与单 GB 成本，避免未测先年付。`,
+    "对照协议兼容性：确认所用客户端（Clash Verge Rev、Shadowrocket、v2rayN）支持目标品牌的 VLESS 或 Trojan 协议。",
+    "核验配额重置周期与风险扣分：区分按月重置（per_month）与整年总量（per_year），并检查优惠码大小写。",
+    ...post!.outline.map((item) => `结合精算账本核查要点：${item}`),
+  ];
+const layers = (kind === "post" ? post!.layers : tutorial!.layers) ?? defaultLayers;
+const pitfalls =
+  (kind === "post" ? post!.pitfalls : tutorial!.pitfalls) ?? [
+    "只看“96元/年”或“99元/年”总价，未区分按月重置（per_month）与整年总量（per_year）。",
+    "直接轻信来路不明的单点晚高峰测速图，而忽略月付先试错一周的实际验证。",
+    "客户端仍使用过时内核导致 VLESS 节点无法导入或出现虚假超时。",
+    "未关闭客户端高频自动测速，造成 50GB 轻量年付或高单价不限时包在后台悄悄耗流。",
+  ];
+const faqs =
+  (kind === "post" ? post!.faqs : tutorial!.faqs) ?? [
+    {
+      q: `为什么 ${SITE.default_year} 年这篇指南没有给出主观测速排行或解锁截图？`,
+      a: "本站严格遵循客观可核验原则，不做主观夸大宣传或单点延迟跑分，动态解锁与地域带宽表现推荐结合首月低门槛实测确认，文章对比数据均依据各家公开套餐单价、协议与存续年限核算。",
+    },
+    {
+      q: "第一次采购建议怎么搭配套餐最稳妥？",
+      a: "推荐先花 ¥9.9～¥24 购买一周期月付试错，在本地晚高峰连续用满 7 天；确认可用后，主力转入低风险年付，再视需求配 1 份一次性不限时包兜底。",
+    },
+  ];
+
+const toc: TocItem[] = [
+  { id: "quick-conclusion", text: "1. 简短结论" },
+  ...(sections.length > 0 ? [{ id: "deep-analysis", text: "2. 精算采购视角拆解" }] : []),
+  { id: "steps-and-layers", text: "3. 实操步骤与六层排查" },
+  { id: "related-brands", text: "4. 关联品牌参数与专题" },
+  { id: "common-pitfalls", text: "5. 常见坑与风控提醒" },
+  { id: "guide-faq", text: "6. FAQ 与参考来源" },
+];
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "指南与教程", url: "/guides/" },
+  { name: title, url: `/guides/${slug}/` },
+];
+
+const articleSchema = {
+  "@type": "Article",
+  headline: title,
+  datePublished: updatedAt,
+  dateModified: updatedAt,
+  author: {
+    "@type": "Organization",
+    name: SITE.site_name,
+  },
+  mainEntityOfPage: `${SITE.domain}/guides/${slug}/`,
+};
+
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.a,
+    },
+  })),
+};
+
+const howToSchema =
+  kind === "tutorial"
+    ? {
+        "@type": "HowTo",
+        name: title,
+        description: summary,
+        totalTime: `PT${tutorial!.estimated_minutes}M`,
+        step: steps.map((st, idx) => ({
+          "@type": "HowToStep",
+          position: idx + 1,
+          name: `步骤 ${idx + 1}`,
+          text: st,
+        })),
+      }
+    : null;
+
+const schemas = howToSchema ? [articleSchema, faqSchema, howToSchema] : [articleSchema, faqSchema];
+---
+
+<BaseLayout
+  title={title}
+  description={summary}
+  canonicalPath={`/guides/${slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  toc={toc}
+  pageSchemas={schemas}
+>
+  <ArticleDetailBody
+    title={title}
+    badgeText={
+      kind === "tutorial"
+        ? `2027 配置教程 · ${tutorial!.estimated_minutes} 分钟`
+        : `2027 场景指南 · ${post!.category}`
+    }
+    updatedAt={updatedAt}
+    targetKeywords={targetKeywords}
+    conclusion={conclusion}
+    sections={sections}
+    steps={steps}
+    layers={layers}
+    pitfalls={pitfalls}
+    faqs={faqs}
+    relatedBrandSlugs={
+      kind === "post" ? post!.related_brand_slugs : tutorial!.related_brand_slugs
+    }
+    relatedTopicSlugs={
+      kind === "post" ? post!.related_topic_slugs : tutorial!.related_topic_slugs
+    }
+    clientLink={
+      relatedClient ? { name: relatedClient.name, slug: relatedClient.slug } : undefined
+    }
+  />
+</BaseLayout>

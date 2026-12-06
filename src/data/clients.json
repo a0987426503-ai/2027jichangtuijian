@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "clash-verge-rev",
+    "name": "Clash Verge Rev",
+    "platforms": ["Windows", "macOS", "Linux"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "桌面端主力客户端：支持 Mihomo 内核与多订阅分组，适合同时管理主用年付机场与备用流量包。",
+    "license": "GPL-3.0",
+    "notes": "2027 年桌面端优先选项，原生兼容 VLESS 与 Trojan 订阅。"
+  },
+  {
+    "slug": "shadowrocket",
+    "name": "Shadowrocket（小火箭）",
+    "platforms": ["iOS", "iPadOS", "tvOS"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "移动端主力工具：便于按剩余配额与到期日期核对年付持仓及不限时流量包余量。",
+    "license": "Proprietary",
+    "notes": "苹果生态常见客户端，支持订阅流量头信息读取与手动分流策略。"
+  },
+  {
+    "slug": "v2rayn",
+    "name": "v2rayN",
+    "platforms": ["Windows", "Linux"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "Windows 轻量多内核方案：可在 Xray-core 与 sing-box 内核间切换，排查协议兼容性方便。",
+    "license": "GPL-3.0",
+    "notes": "适合对 VLESS 新特性与路由规则有显式控制需求的桌面用户。"
+  },
+  {
+    "slug": "sing-box",
+    "name": "sing-box",
+    "platforms": ["Windows", "macOS", "Linux", "Android", "iOS"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "跨平台统一内核：适合将两家及以上机场的节点合并为容灾配置，降低单一线路失效风险。",
+    "license": "GPL-3.0",
+    "notes": "统一 JSON 配置格式，适用于多端策略同步与长期持仓组合。"
+  },
+  {
+    "slug": "flclash",
+    "name": "FlClash",
+    "platforms": ["Windows", "macOS", "Linux", "Android"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "基于 Flutter 的多端 Clash Meta 客户端，桌面与安卓界面一致，迁移订阅成本低。",
+    "license": "GPL-3.0",
+    "notes": "适合预算有限、在 Android 与桌面端间共用统一订阅的轻量用户。"
+  },
+  {
+    "slug": "stash",
+    "name": "Stash",
+    "platforms": ["iOS", "macOS", "tvOS"],
+    "supported_protocols": ["VLESS", "Trojan"],
+    "recommended_year": 2027,
+    "role_in_ledger": "兼容 Clash YAML 规则体系的苹果端客户端，可与桌面端 Clash Verge Rev 共用策略模板。",
+    "license": "Proprietary",
+    "notes": "适合跨 macOS/iOS 长期持仓用户统一维护分流规则。"
+  }
+]

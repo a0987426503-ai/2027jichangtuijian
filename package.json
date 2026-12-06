@@ -1,0 +1,26 @@
+{
+  "name": "variant-b-cost-ledger",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/seo-gate.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:data": "node scripts/check-data.mjs",
+    "push:indexnow": "node scripts/push-indexnow.mjs",
+    "push:bing": "node scripts/push-indexnow.mjs",
+    "build:offline": "node scripts/build-offline.mjs",
+    "build:publish": "npm run build && node scripts/push-indexnow.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0"
+  }
+}

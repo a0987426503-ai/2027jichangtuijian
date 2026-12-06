@@ -1,0 +1,106 @@
+---
+import ConversionBox from "../../components/ConversionBox.astro";
+import DisclosureNotice from "../../components/DisclosureNotice.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  BRAND_METRICS,
+  CLIENTS,
+  CLIENT_TUTORIALS,
+  SITE,
+} from "../../lib/catalog.ts";
+
+const pageTitle = `2027 主流代理客户端兼容列表与绑定指南（Clash Verge / Shadowrocket / v2rayN / sing-box）`;
+const pageDescription = `梳理 ${SITE.default_year} 年桌面与移动端客户端对 VLESS 与 Trojan 协议的支持情况，并收录 ${CLIENT_TUTORIALS.length} 篇深度绑定与省流实战指南。`;
+
+const breadcrumbs = [
+  { name: "首页", url: "/" },
+  { name: "客户端频道", url: "/clients/" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/clients/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
+    <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
+      {SITE.default_year} 客户端频道 · {CLIENTS.length} 款工具档案 + {CLIENT_TUTORIALS.length} 篇绑定指南
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-2 text-sm text-[#52525B]">
+      从协议兼容、内核升级与分流耗流控制角度，匹配全库 20 家品牌的订阅配置方法。
+    </p>
+  </section>
+
+  <DisclosureNotice compact />
+
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">一、2027 客户端绑定与省流配置指南（{CLIENT_TUTORIALS.length} 篇）</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {
+        CLIENT_TUTORIALS.map((tut) => (
+          <article class="flex flex-col justify-between rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 transition hover:border-[#C2410C]/50">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="rounded-full bg-[#C2410C] px-2.5 py-0.5 font-semibold text-white">
+                  客户端指南 · {tut.estimated_minutes} 分钟
+                </span>
+                <span class="font-mono text-[#52525B]">{tut.updated_at}</span>
+              </div>
+              <h3 class="mt-2 text-base font-bold text-[#18181B]">
+                <a href={`/clients/${tut.slug}/`} class="hover:text-[#C2410C]">{tut.title}</a>
+              </h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#52525B]">{tut.summary}</p>
+            </div>
+            <div class="mt-3 pt-3 border-t border-[#E7E2D8]">
+              <a href={`/clients/${tut.slug}/`} class="text-xs font-semibold text-[#C2410C] hover:underline">
+                阅读绑定指南与步骤 →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
+    <h2 class="text-xl font-bold text-[#18181B]">二、核心客户端兼容矩阵档案（{CLIENTS.length} 款）</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        CLIENTS.map((client) => {
+          const compatibleCount = BRAND_METRICS.filter((m) =>
+            m.brand.protocols.some((p) => client.supported_protocols.includes(p))
+          ).length;
+          return (
+            <article class="flex flex-col justify-between rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-5 transition hover:border-[#C2410C]/50">
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 font-semibold text-[#C2410C]">
+                    {client.license}
+                  </span>
+                  <span class="font-mono text-[#52525B]">兼容 {compatibleCount} 家</span>
+                </div>
+                <h3 class="mt-2.5 text-lg font-bold text-[#18181B]">
+                  <a href={`/clients/${client.slug}/`} class="hover:text-[#C2410C]">{client.name}</a>
+                </h3>
+                <div class="mt-1 font-mono text-[11px] text-[#52525B]">
+                  平台：{client.platforms.join(" / ")} · 协议：{client.supported_protocols.join(" / ")}
+                </div>
+                <p class="mt-2 text-xs leading-relaxed text-[#52525B]">{client.role_in_ledger}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#E7E2D8]">
+                <a href={`/clients/${client.slug}/`} class="block rounded-xl bg-[#18181B] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#C2410C]">
+                  查看 {client.name} 兼容详情 →
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <ConversionBox />
+</BaseLayout>
