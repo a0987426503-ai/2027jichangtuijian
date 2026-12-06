@@ -49,29 +49,6 @@ export function renderUrlSetXml(entries: readonly SitemapUrlEntry[]): string {
   ].join("\n");
 }
 
-export function renderSitemapIndexXml(subPaths: readonly string[]): string {
-  const lastmod = escapeXml(SITE.data_updated_at);
-  const rows = subPaths
-    .map((subPath) => {
-      const loc = escapeXml(absoluteSiteUrl(subPath));
-      return [
-        "  <sitemap>",
-        `    <loc>${loc}</loc>`,
-        `    <lastmod>${lastmod}</lastmod>`,
-        "  </sitemap>",
-      ].join("\n");
-    })
-    .join("\n");
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    rows,
-    "</sitemapindex>",
-    "",
-  ].join("\n");
-}
-
 export function xmlResponse(body: string): Response {
   return new Response(body, {
     status: 200,

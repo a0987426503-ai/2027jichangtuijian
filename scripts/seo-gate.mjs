@@ -118,29 +118,50 @@ function main() {
     }
   }
 
-  // Sitemap extraction
-  const subSitemapFiles = xmlFiles.filter(
-    (f) => path.basename(f).startsWith("sitemap-") && path.basename(f) !== "sitemap-index.xml"
-  );
-  if (subSitemapFiles.length < 5) {
-    errors.push(`Expected at least 5 sub-sitemaps in dist/, found ${subSitemapFiles.length}`);
+  // Sitemap extraction (single sitemap.xml only, no sub-sitemaps or sitemap-index)
+  const sitemapXmlFiles = xmlFiles.filter((f) => path.basename(f).startsWith("sitemap"));
+  const extraSitemaps = sitemapXmlFiles.filter((f) => path.basename(f) !== "sitemap.xml");
+  if (extraSitemaps.length > 0) {
+    errors.push(
+      `Sub-sitemaps / sitemap-index are forbidden; found: ${extraSitemaps.map((f) => path.basename(f)).join(", ")}`
+    );
   }
 
+  const singleSitemapFile = path.join(DIST_DIR, "sitemap.xml");
   const sitemapRoutes = new Set();
-  for (const smFile of subSitemapFiles) {
-    const xml = fs.readFileSync(smFile, "utf8");
+  if (!fs.existsSync(singleSitemapFile)) {
+    errors.push("Missing dist/sitemap.xml");
+  } else {
+    const xml = fs.readFileSync(singleSitemapFile, "utf8");
+    if (/<sitemapindex[\s>]/i.test(xml)) {
+      errors.push("dist/sitemap.xml must be a <urlset>, not a <sitemapindex>");
+    }
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
     for (const loc of locs) {
       if (!loc.startsWith(domain)) {
-        errors.push(`Sitemap ${path.basename(smFile)} URL domain mismatch: ${loc}`);
+        errors.push(`Sitemap sitemap.xml URL domain mismatch: ${loc}`);
         continue;
       }
       const route = loc.slice(domain.length) || "/";
+      if (sitemapRoutes.has(route)) {
+        errors.push(`Duplicate route in sitemap.xml: ${route}`);
+      }
       sitemapRoutes.add(route);
       const target = urlPathToDistFile(route);
       if (!fs.existsSync(target)) {
-        errors.push(`Sitemap ${path.basename(smFile)} points to missing file: ${route}`);
+        errors.push(`Sitemap sitemap.xml points to missing file: ${route}`);
       }
+    }
+  }
+
+  const robotsFile = path.join(DIST_DIR, "robots.txt");
+  if (!fs.existsSync(robotsFile)) {
+    errors.push("Missing dist/robots.txt");
+  } else {
+    const robotsTxt = fs.readFileSync(robotsFile, "utf8");
+    const expectedSitemapLine = `Sitemap: ${domain}/sitemap.xml`;
+    if (!robotsTxt.includes(expectedSitemapLine)) {
+      errors.push(`dist/robots.txt must contain "${expectedSitemapLine}"`);
     }
   }
 
@@ -204,10 +225,10 @@ function main() {
 
       // 2. Sitemap completeness for indexable pages
       if (!sitemapRoutes.has(route)) {
-        errors.push(`[${route}] Indexable page missing from all dist/sitemap-*.xml`);
+        errors.push(`[${route}] Indexable page missing from dist/sitemap.xml`);
       }
     } else if (sitemapRoutes.has(route)) {
-      errors.push(`[${route}] Page marked noindex must not be listed in sitemap-*.xml`);
+      errors.push(`[${route}] Page marked noindex must not be listed in dist/sitemap.xml`);
     }
 
     // Compare pair symmetry tracking
@@ -387,7 +408,7 @@ function main() {
   console.log("=== Variant B SEO Gate 质检通过报告 ===");
   console.log(`站点域名: ${domain} | 默认年份: ${site.default_year} | 数据日期: ${site.data_updated_at}`);
   console.log(`HTML 总页数: ${htmlFiles.length} (可索引: ${indexableRoutes.size}, noindex: ${htmlFiles.length - indexableRoutes.size})`);
-  console.log(`Sitemap 子表: ${subSitemapFiles.length} 个 | Sitemap 收录 URL: ${sitemapRoutes.size} 条 (100% 覆盖可索引页)`);
+  console.log(`Sitemap 数量: 1 个 (sitemap.xml) | Sitemap 收录 URL: ${sitemapRoutes.size} 条 (100% 覆盖可索引页)`);
   console.log(`推广外链核验: ${checkedAffiliateLinks} 处 (逐字符匹配 affiliate_url + target="_blank" + rel 4属性 + 0个 /go/)`);
   console.log(`JSON-LD 校验: ${checkedJsonLdBlocks} 块 (全部可解析 + 0个 AggregateRating + dateModified >= datePublished)`);
   console.log(`对比页去重: ${comparePairs.size} 组 (<a-vs-b> 字母序且无反向重复)`);

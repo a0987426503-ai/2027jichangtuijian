@@ -327,7 +327,7 @@ function buildOfflineHtml() {
         const route = normalizeRoute(rawRoute);
         const rawHtml = bundle.pages[route];
         if (!rawHtml) {
-          alert("离线包中未包含静态路由: " + route + "（如 feed.xml 或 sitemap-*.xml 属于 XML 接口而非 HTML 页面）");
+          alert("离线包中未包含静态路由: " + route + "（如 feed.xml 或 sitemap.xml 属于 XML 接口而非 HTML 页面）");
           return;
         }
         if (!opts.fromHistory) {
