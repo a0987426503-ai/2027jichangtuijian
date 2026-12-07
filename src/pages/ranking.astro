@@ -14,23 +14,23 @@ import {
 } from "../lib/catalog.ts";
 import type { Leaderboard, TocItem } from "../types/seo.ts";
 
-const pageTitle = `2027 持仓成本与履约台账：六大采购核算维度`;
-const pageDescription = `以长期持仓账本视角编制的 ${SITE.default_year} 年采购核算台账，分三章呈现持仓总账、边际单价摊薄与试错成本对比（严禁主观跑分）。`;
+const pageTitle = `2027 机场推荐排行榜：六大核心维度精选榜单`;
+const pageDescription = `2027 稳定机场推荐、高速机场推荐与高性价比机场推荐六维精选榜单：分三章呈现在售品牌的综合推荐、月均折算与试错门槛（拒绝主观跑分）。`;
 
 const boardMap = new Map<string, Leaderboard>(LEADERBOARDS.map((lb) => [lb.id, lb]));
 
 const ledgerChapters = [
   {
     id: "chapter-holding",
-    heading: "第一章 · 持仓总账与存续履约",
-    summary: "把线路透明度、周期弹性与历史存续年限合并审计，先确定稳妥候选池。",
+    heading: "第一章 · 综合推荐与老牌运营存续",
+    summary: "合并评估线路透明度、周期弹性与历史存续年限，先锁定稳健靠谱的候选机场。",
     boards: [boardMap.get("overall-ledger"), boardMap.get("veteran-tenure")].filter(
       (b): b is Leaderboard => Boolean(b)
     ),
   },
   {
     id: "chapter-marginal-cost",
-    heading: "第二章 · 月均摊薄与边际单 GB 成本",
+    heading: "第二章 · 年付性价比与单 GB 流量成本",
     summary: "剔除整年固定总量陷阱，仅按真实按月重置配额对比长期持仓摊薄效率。",
     boards: [boardMap.get("lowest-monthly-equiv"), boardMap.get("best-unit-gb-cost")].filter(
       (b): b is Leaderboard => Boolean(b)
@@ -38,8 +38,8 @@ const ledgerChapters = [
   },
   {
     id: "chapter-trial-quota",
-    heading: "第三章 · 首期试错门槛与高配流量核算",
-    summary: "分别服务于极低资金试错入场与月均 300GB 以上高频工作流采购。",
+    heading: "第三章 · 低门槛月付试错与大流量高速档",
+    summary: "分别服务于极低资金试错入场与月均 300GB 以上高频开发/流媒体使用需求。",
     boards: [boardMap.get("lowest-trial-cost"), boardMap.get("high-traffic-unit-cost")].filter(
       (b): b is Leaderboard => Boolean(b)
     ),
@@ -47,13 +47,13 @@ const ledgerChapters = [
 ];
 
 const toc: TocItem[] = [
-  { id: "ledger-audit-rule", text: "审计口径：不设速度榜声明" },
+  { id: "ledger-audit-rule", text: "评测原则：拒绝主观速度榜" },
   ...ledgerChapters.map((ch) => ({ id: ch.id, text: ch.heading })),
 ];
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "持仓核算台账", url: "/ranking/" },
+  { name: "2027 机场推荐排行榜", url: "/ranking/" },
 ];
 
 const collectionSchema = {
@@ -69,12 +69,12 @@ const medianMonthly = SITE_SUMMARY.median_min_monthly_price;
 
 function getCycleLabel(slug: string): string {
   const m = getBrandMetricsBySlug(slug);
-  if (!m) return "未公开";
+  if (!m) return "官网实时";
   const parts: string[] = [];
   if (m.has_monthly) parts.push("月付");
   if (m.has_yearly) parts.push("年付");
   if (m.has_non_expiring) parts.push("不限时");
-  return parts.length > 0 ? parts.join("+") : "未公开";
+  return parts.length > 0 ? parts.join("+") : "官网实时";
 }
 ---
 
@@ -91,13 +91,13 @@ function getCycleLabel(slug: string): string {
     <div class="flex flex-col justify-between">
       <div>
         <span class="inline-flex items-center rounded-md bg-[#FFF7ED] px-2.5 py-1 text-xs font-semibold text-[#C2410C] border border-[#FED7AA]">
-          {SITE.default_year} 采购账本 · 分章核算视图
+          {SITE.default_year} 机场推荐 · 分维度榜单视图
         </span>
         <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
           {pageTitle}
         </h1>
         <p class="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-          不同于纯技术参数平铺清单，本台账按采购决策顺序分为三章：先核验存续与持仓综合分，再核算长期月均与边际单价，最后对比试错门槛与大流量上限。所有榜单若含环球梯均以环球梯作为 #1 基准锚点。
+          不同于纯参数罗列清单，本排行榜按真实选型顺序分为三章：先看综合评分与老牌存续，再算年付月均与单 GB 成本，最后对比低门槛试错与大流量上限。全部榜单中，环球梯恒定作为 #1 首推标杆。
         </p>
       </div>
 
@@ -106,20 +106,20 @@ function getCycleLabel(slug: string): string {
           href="/providers/"
           class="rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#18181B] hover:border-[#C2410C]"
         >
-          查看全库总表（/providers/）
+          查看全部机场汇总（/providers/）
         </a>
         <a
           href="/tier-list/"
           class="rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#18181B] hover:border-[#C2410C]"
         >
-          查看梯队风控（/tier-list/）
+          查看风险梯队分级（/tier-list/）
         </a>
       </div>
     </div>
 
     <div class="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
       <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
-        <div class="text-[11px] font-medium text-[#71717A]">#1 台账基准锚点</div>
+        <div class="text-[11px] font-medium text-[#71717A]">#1 首推标杆机场</div>
         <div class="mt-1 flex items-baseline justify-between gap-2">
           <a href={`/reviews/${primaryAnchor.brand.slug}/`} class="text-base font-bold text-[#18181B] hover:text-[#C2410C]">
             {primaryAnchor.brand.name}
@@ -131,20 +131,20 @@ function getCycleLabel(slug: string): string {
       </div>
 
       <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
-        <div class="text-[11px] font-medium text-[#71717A]">最低年付月均持仓</div>
+        <div class="text-[11px] font-medium text-[#71717A]">最低年付月均费用</div>
         <div class="mt-1 flex items-baseline justify-between gap-2">
           <strong class="font-mono text-base text-[#18181B]">
-            {lowestEquiv !== null ? `¥${lowestEquiv.toFixed(2)}/月` : "未公开"}
+            {lowestEquiv !== null ? `¥${lowestEquiv.toFixed(2)}/月` : "官网实时"}
           </strong>
           <span class="text-[11px] text-[#52525B]">按月重置口径</span>
         </div>
       </div>
 
       <div class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
-        <div class="text-[11px] font-medium text-[#71717A]">全库月付门槛中位数</div>
+        <div class="text-[11px] font-medium text-[#71717A]">在售月付门槛中位数</div>
         <div class="mt-1 flex items-baseline justify-between gap-2">
           <strong class="font-mono text-base text-[#18181B]">
-            {medianMonthly !== null ? `¥${medianMonthly}` : "未公开"}
+            {medianMonthly !== null ? `¥${medianMonthly}` : "官网实时"}
           </strong>
           <span class="text-[11px] text-[#52525B]">共 {SITE_SUMMARY.total_brands} 家样本</span>
         </div>
@@ -152,21 +152,21 @@ function getCycleLabel(slug: string): string {
     </div>
   </section>
 
-  <!-- 前置审计声明：为何不设速度榜（置于榜单上方形成视觉错位） -->
+  <!-- 前置评测声明：为何不设速度榜 -->
   <section
     id="ledger-audit-rule"
     class="scroll-mt-20 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 sm:p-5"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-base font-bold text-[#18181B]">
-        账本审计前置声明：为什么不收录主观速度跑分？
+        评测前置声明：为什么不收录主观速度跑分？
       </h2>
       <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#C2410C] border border-[#FED7AA]">
         客观参数口径 · 鼓励首月实测
       </span>
     </div>
     <p class="mt-2 text-xs leading-relaxed text-[#52525B]">
-      从采购账本视角看，单点测速受当地宽带运营商、跨省路由和峰值时段影响极易失真，无法作为跨地区通用的成本依据。因此本站坚持客观透明原则、不收录主观速度跑分，鼓励买方直接按「试错门槛」与「单 GB 成本」用最小月付自测一周后再决定长期持仓。
+      从实用选型角度看，单点测速受当地宽带运营商、跨省路由和峰值时段影响极易失真，无法作为跨地区通用的参考依据。因此本站坚持客观透明原则、不收录主观速度跑分，鼓励用户直接按「试错门槛」与「单 GB 成本」用最小月付自测一周后再决定是否长期续费。
     </p>
   </section>
 
@@ -199,13 +199,13 @@ function getCycleLabel(slug: string): string {
                 <table class="w-full min-w-[660px] text-left text-xs">
                   <thead class="bg-[#FAF8F5] text-[#52525B]">
                     <tr>
-                      <th class="px-3 py-2 font-semibold">核算顺位</th>
-                      <th class="px-3 py-2 font-semibold">采购标的</th>
-                      <th class="px-3 py-2 font-semibold">周期弹性</th>
-                      <th class="px-3 py-2 font-semibold">账本核算值</th>
-                      <th class="px-3 py-2 font-semibold">折算附注</th>
-                      <th class="px-3 py-2 font-semibold">持有评级</th>
-                      <th class="px-3 py-2 font-semibold">官方通道</th>
+                      <th class="px-3 py-2 font-semibold">排名</th>
+                      <th class="px-3 py-2 font-semibold">机场品牌</th>
+                      <th class="px-3 py-2 font-semibold">支持周期</th>
+                      <th class="px-3 py-2 font-semibold">核心指标</th>
+                      <th class="px-3 py-2 font-semibold">套餐亮点</th>
+                      <th class="px-3 py-2 font-semibold">风险评级</th>
+                      <th class="px-3 py-2 font-semibold">直达官网</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-[#E7E2D8]">

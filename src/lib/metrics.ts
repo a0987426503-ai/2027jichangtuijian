@@ -205,7 +205,7 @@ export function computeRiskAssessment(
 
   if (hasPerYearCap) {
     score += 1;
-    reasons.push("年付为整年总量（per_year）口径，高频消耗易提前耗尽配额");
+    reasons.push("年付为整年固定总量口径，高频消耗易提前耗尽配额");
   }
 
   if (bestCyclicPerGb !== null && bestCyclicPerGb > 0.25) {
@@ -382,20 +382,31 @@ export function computeParameterScore(
 }
 
 /**
- * Sort brands with pinned ranks 1..8 fixed in exact order,
- * and ranks 9+ deterministically shuffled by site.shuffle_seed.
+ * Sort brands with:
+ * - Ranks 1..3 fixed (`huanqiuti`, `dalaoyun`, `yunjixiexian`)
+ * - Ranks 4..6 deterministically shuffled (`shenxingjiasu`, `liulianyuan`, `shandianshu`) by site.shuffle_seed
+ * - Ranks 7..8 fixed (`jilian`, `guangsuyun`)
+ * - Ranks 9+ (including `guangnianti`) deterministically shuffled by site.shuffle_seed
  */
 export function sortBrandsForVariant(brands: readonly Brand[], site: SiteConfig): Brand[] {
   const brandBySlug = new Map(brands.map((b) => [b.slug, b]));
   const pinnedSet = new Set(site.pinned_brand_slugs);
 
-  const pinned: Brand[] = [];
-  for (const slug of site.pinned_brand_slugs) {
-    const found = brandBySlug.get(slug);
-    if (found) {
-      pinned.push(found);
-    }
-  }
+  const fixedPrefix = site.pinned_brand_slugs
+    .slice(0, 3)
+    .map((slug) => brandBySlug.get(slug))
+    .filter((b): b is Brand => Boolean(b));
+
+  const midPool = site.pinned_brand_slugs
+    .slice(3, 6)
+    .map((slug) => brandBySlug.get(slug))
+    .filter((b): b is Brand => Boolean(b));
+  const shuffledMid = shuffleWithSeed(midPool, site.shuffle_seed);
+
+  const fixedSuffix = site.pinned_brand_slugs
+    .slice(6, 8)
+    .map((slug) => brandBySlug.get(slug))
+    .filter((b): b is Brand => Boolean(b));
 
   const remaining = brands.filter((b) => !pinnedSet.has(b.slug));
   const originalRemainingSlugs = remaining.map((b) => b.slug).join(",");
@@ -405,7 +416,7 @@ export function sortBrandsForVariant(brands: readonly Brand[], site: SiteConfig)
     shuffled = shuffleWithSeed(remaining, `${site.shuffle_seed}-offset`);
   }
 
-  return [...pinned, ...shuffled];
+  return [...fixedPrefix, ...shuffledMid, ...fixedSuffix, ...shuffled];
 }
 
 export function evaluateAllBrands(
@@ -516,27 +527,9 @@ function toLeaderboardEntry(
 export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderboard[] {
   const disclosed = metricsList.filter((m) => m.brand.disclosure_status !== "undisclosed");
 
-  // 1. 参数指数榜（环球梯 #1 置顶，其余按梯队优先级 + 参数指数降序）
-  const tierPriority: Record<BrandTier, number> = {
-    featured: 0,
-    recommended: 1,
-    standard: 2,
-    watchlist: 3,
-  };
+  // 1. 综合推荐榜（严格对齐 1-3 固定、4-6 确定性重排、7-8 固定、9+ 确定性重排）
   const overallSorted = pinPrimaryFeaturedFirst(
-    [...disclosed].sort((a, b) => {
-      const tierDiff = tierPriority[a.brand.tier] - tierPriority[b.brand.tier];
-      if (tierDiff !== 0) {
-        return tierDiff;
-      }
-      if (b.parameter_index !== a.parameter_index) {
-        return b.parameter_index - a.parameter_index;
-      }
-      if (a.risk.score !== b.risk.score) {
-        return a.risk.score - b.risk.score;
-      }
-      return a.rank - b.rank;
-    }),
+    [...disclosed].sort((a, b) => a.rank - b.rank),
     (m) => m.brand.slug
   );
 
@@ -639,14 +632,14 @@ export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderb
   return [
     {
       id: "overall-ledger",
-      title: "2027 参数指数榜",
-      subtitle: "主推梯队优先，同梯队内按成本效率、周期弹性、专线协议与存续透明度综合评分降序（不含主观测速）",
-      criteria: "梯队优先级 + parameter_index 降序 / 风险分升序",
+      title: "2027 综合机场推荐榜",
+      subtitle: "按梯队定位、成本效率、周期弹性、专线协议与存续透明度综合编排（不含主观测速）",
+      criteria: "核心梯队序列 + 综合评分参考",
       entries: overallSorted.map((m, idx) =>
         toLeaderboardEntry(
           idx + 1,
           m,
-          "参数指数",
+          "综合评分",
           `${m.parameter_index.toFixed(1)} 分`,
           `${m.brand.line_type_raw} · ${m.brand.protocol_raw}`
         )
@@ -654,9 +647,9 @@ export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderb
     },
     {
       id: "lowest-monthly-equiv",
-      title: "2027 最低月均价榜",
-      subtitle: "统计按月重置配额（per_month）套餐的最低折合月费，排除整年总量误算",
-      criteria: "cyclic monthly_equiv 升序 / per_gb 升序",
+      title: "2027 高性价比年付机场推荐榜",
+      subtitle: "统计按月重置配额套餐的最低折合月费，排除整年总量误算",
+      criteria: "折合月均费用升序 / 单 GB 成本升序",
       entries: lowestMonthlyEquivList.map(({ metrics: m, best }, idx) =>
         toLeaderboardEntry(
           idx + 1,
@@ -669,9 +662,9 @@ export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderb
     },
     {
       id: "best-unit-gb-cost",
-      title: "2027 流量单价榜",
+      title: "2027 流量单价划算机场推荐榜",
       subtitle: "对比各品牌按月重置循环套餐的最低每 GB 边际支出",
-      criteria: "best_cyclic_per_gb 升序",
+      criteria: "循环套餐最低单 GB 成本升序",
       entries: perGbSorted.map((m, idx) =>
         toLeaderboardEntry(
           idx + 1,
@@ -686,9 +679,9 @@ export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderb
     },
     {
       id: "lowest-trial-cost",
-      title: "2027 试用成本榜",
+      title: "2027 低门槛试错便宜机场推荐榜",
       subtitle: "按最低月付准入价格排序，衡量首次买入一个周期的最小试错成本",
-      criteria: "min_monthly_plan.price 升序",
+      criteria: "最低月付起价升序",
       entries: trialCostSorted.map((m, idx) => {
         const plan = m.min_monthly_plan!;
         const perGb = computePlanDerived(plan).per_gb;
@@ -703,24 +696,24 @@ export function buildLeaderboards(metricsList: readonly BrandMetrics[]): Leaderb
     },
     {
       id: "veteran-tenure",
-      title: "2027 运营年限榜",
+      title: "2027 老牌稳定机场推荐榜",
       subtitle: "以 2027 年减去公开成立年份排序，辅助评估老牌运营存续周期",
-      criteria: "tenure_years 降序 / parameter_index 降序",
+      criteria: "运营存续年限降序 / 综合评分降序",
       entries: veteranSorted.map((m, idx) =>
         toLeaderboardEntry(
           idx + 1,
           m,
           "运营年限",
           `${m.tenure_years} 年`,
-          `${m.brand.established_year}年设 · 参数 ${m.parameter_index.toFixed(1)} 分`
+          `${m.brand.established_year}年设 · 综合 ${m.parameter_index.toFixed(1)} 分`
         )
       ),
     },
     {
       id: "high-traffic-unit-cost",
-      title: "2027 大流量单价榜（≥300GB/月）",
+      title: "2027 大流量高速机场推荐榜（≥300GB/月）",
       subtitle: "筛选提供单月 ≥300GB 高配档位的品牌，按大流量档每 GB 成本排序",
-      criteria: "大流量档 per_gb 升序",
+      criteria: "大流量档单 GB 成本升序",
       entries: highTrafficList.map(({ metrics: m, bestLarge }, idx) =>
         toLeaderboardEntry(
           idx + 1,

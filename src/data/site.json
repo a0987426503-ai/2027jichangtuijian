@@ -1,8 +1,8 @@
 {
   "variant_id": "variant-b",
   "persona": "cost-ledger",
-  "persona_name": "精算采购与长期持仓视角",
-  "persona_summary": "以全周期折算单价、年付锁仓性价比、一次性不限时备灾流量包与参数披露风控审计为核心的 2027 采购账本评估体系。",
+  "persona_name": "专线机场推荐与选型评测",
+  "persona_summary": "聚焦 2027 机场推荐、稳定机场推荐与专线机场推荐：基于公开套餐定价、单 GB 流量成本、协议生态与运营存续年限，打造高透明度选型指南。",
   "shuffle_seed": "variant-b-cost-ledger-2027",
   "theme_preset": "ledger-slate-emerald",
   "site_name": "2027机场推荐",
@@ -16,14 +16,14 @@
     "shenxingjiasu",
     "liulianyuan",
     "shandianshu",
-    "guangnianti",
+    "jilian",
     "guangsuyun"
   ],
   "methodology_notes": [
-    "SSOT 单一数据源：所有价格折算、梯队统计、榜单与风险评分均在构建期由原始 JSON 动态计算，页面不硬编码任何统计结论。",
-    "诚实性约束：未公开或未实测字段一律保留 null、unknown 或 not_tested，严禁编造延迟测速、节点总数或并发设备上限。",
+    "单一数据源原则：所有价格折算、梯队统计、榜单与风险评分均在构建期由原始 JSON 动态计算，页面不硬编码任何统计结论。",
+    "客观透明约束：未披露字段统一标示以官网最新公告为准，严禁编造主观延迟测速、节点总数或并发设备上限。",
     "链路原样保留：所有官方访问入口均完整保留原始 URL、Hash 路由、邀请码与大小写，不使用任何 302 跳转包裹。",
-    "区间与整年总量口径：整年总量套餐（per_year）绝不除以 12 计算月配额；一次性不限时流量包（non_expiring）仅计算每 GB 成本，monthly_equiv 为 null；区间流量按保守下限入账。"
+    "区间与整年总量口径：整年总量套餐绝不除以 12 计算月配额；一次性不限时流量包仅计算每 GB 成本，不按月分摊；区间流量按保守下限核算。"
   ],
   "keywords": {
     "tier1_core_airport": [

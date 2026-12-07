@@ -63,91 +63,91 @@ export interface RecommendTopic {
 export const RECOMMEND_TOPICS: RecommendTopic[] = [
   {
     slug: "budget",
-    title: "2027 年 20 元以内便宜机场推荐：低门槛月付试错精算清单",
+    title: "2027 便宜机场推荐：20 元以内高性价比入门月付精选清单",
     shortTitle: "20元内便宜月付",
-    description: "筛选最低月付起价 ≤ ¥20 的品牌，用于首月低成本试错与小额日常轻量需求。",
+    description: "筛选最低月付起价 ≤ ¥20 的稳定机场，适合首月低门槛试错与轻量日常需求。",
     targetKeyword: "便宜机场推荐",
-    coveredKeywords: ["便宜机场推荐", "低价机场推荐", "便宜梯子推荐", "15元左右月付机场推荐"],
-    filterCriteriaText: "disclosure_status !== 'undisclosed' 且 min_monthly_price ≤ 20 元（按月付起价升序）",
-    eliminationCriteriaText: "剔除月付起价 > 20 元及未公开定价标的；区间流量按保守下限 30GB 入账。",
-    realDemandSummary: "核心诉求是在不提前锁定年费的前提下，用 ¥9.9～¥20 完成本地宽带晚高峰连通性与客户端兼容性验证。",
+    coveredKeywords: ["便宜机场推荐", "低价机场推荐", "便宜梯子推荐", "2027 机场推荐"],
+    filterCriteriaText: "信息披露完整且最低月付起价 ≤ 20 元（按月付门槛升序排列）",
+    eliminationCriteriaText: "剔除月付起价高于 20 元及暂未公开定价的站点；区间流量按保守下限核算。",
+    realDemandSummary: "核心诉求是在不提前锁定年费的前提下，用较低首月门槛完成本地宽带晚高峰连通性与客户端兼容性验证。",
   },
   {
     slug: "annual",
-    title: "2027 年付高性价比机场推荐：≤ 120 元年付锁仓账单对比",
+    title: "2027 年付机场推荐：120 元以内高性价比长期持仓优选",
     shortTitle: "≤120元年付性价比",
-    description: "筛选包含年付套餐且年价 ≤ ¥120 的品牌，重点区分按月重置（per_month）与整年总量（per_year）。",
+    description: "筛选年付 ≤ ¥120 的高性价比专线机场，严格区分按月重置与整年固定总量。",
     targetKeyword: "年付机场推荐",
-    coveredKeywords: ["年付机场推荐", "高性价比机场推荐", "96元年付机场划算吗 2027", "年付梯子"],
-    filterCriteriaText: "含 billing_cycle === 'yearly' 且 price ≤ 120 元的品牌（优先按月重置 per_month）",
-    eliminationCriteriaText: "剔除无年付档位或年付高于 ¥120 标的；明确标注 per_year 整年总量以免误判为月配额。",
-    realDemandSummary: "适合已经完成首月试错、每月稳定消耗 45GB～80GB 并希望将月均成本压低至 ¥7.42～¥10/月的长期持仓用户。",
+    coveredKeywords: ["年付机场推荐", "高性价比机场推荐", "稳定机场推荐", "2027 机场推荐"],
+    filterCriteriaText: "提供年付周期套餐且年价 ≤ 120 元（优先展示按月重置配额方案）",
+    eliminationCriteriaText: "剔除无年付档位或年付高于 ¥120 标的；明确区分整年总量方案以免误判为月配额。",
+    realDemandSummary: "适合已经完成首月试错、每月稳定用网并希望将月均持仓成本压低至 ¥10 以内的长期用户。",
   },
   {
     slug: "non-expiring",
-    title: "2027 一次性不限时流量包机场推荐：按量计费备灾清单",
+    title: "2027 不限时机场推荐：一次性按量流量包备用精选方案",
     shortTitle: "不限时按量流量包",
-    description: "自动命中包含 non_expiring 一次性不限时流量包的全部品牌，严格按 per_gb 排序且不计算 monthly_equiv。",
+    description: "汇总支持一次性不限时流量包的靠谱机场，按每 GB 单价排序，适合低频与备灾场景。",
     targetKeyword: "不限时机场推荐",
-    coveredKeywords: ["按量计费机场", "不限时机场推荐", "流量包机场推荐", "不限时梯子"],
-    filterCriteriaText: "has_non_expiring === true（含 non_expiring=true 流量包，按流量包 per_gb 升序）",
-    eliminationCriteriaText: "剔除仅提供月付或年付到期清零套餐的品牌；不限时包 monthly_equiv 严格保留 null。",
-    realDemandSummary: "面向低频刚需、差旅备用或主用线路故障时的容灾切换需求，核心指标是总包起购金额与每 GB 储备单价。",
+    coveredKeywords: ["按量计费机场", "不限时机场推荐", "流量包机场推荐", "备用机场推荐"],
+    filterCriteriaText: "提供一次性不限时流量包（严格按流量包单 GB 成本升序排列）",
+    eliminationCriteriaText: "剔除仅提供按月或按年到期清零套餐的品牌；不限时包不按月均摊。",
+    realDemandSummary: "面向低频刚需、差旅备用或主用线路维护时的容灾切换需求，核心指标是总包起购门槛与每 GB 储备单价。",
   },
   {
     slug: "iepl",
-    title: "2027 IEPL / IPLC 专线机场推荐：跨境专线与高规范架构清单",
+    title: "2027 专线机场推荐：IEPL / IPLC 高速稳定跨境专线精选",
     shortTitle: "IEPL/IPLC 专线推荐",
-    description: "自动汇总明确披露 IEPL 或 IPLC 专线传输标识的品牌，按参数指数与低风险等级排序。",
+    description: "精选明确采用 IEPL 或 IPLC 跨境专线传输的稳定高速机场，按综合评分与低风险排序。",
     targetKeyword: "专线机场推荐",
-    coveredKeywords: ["专线机场推荐", "高速机场推荐", "低延迟机场推荐", "IEPL 专线机场推荐 2027"],
-    filterCriteriaText: "line_type 包含 'IEPL' 或 'IPLC'（按低风险优先与 parameter_index 降序）",
-    eliminationCriteriaText: "剔除暂未明确标示专线或仅披露普通中转接入的品牌。",
-    realDemandSummary: "跨境专线用户看重晚高峰抗抖动与合规线路透明度；推荐优先选已标示专线且稳健运营 ≥2 年的标的配合首月实测。",
+    coveredKeywords: ["专线机场推荐", "高速机场推荐", "稳定机场推荐", "IEPL 专线机场推荐 2027"],
+    filterCriteriaText: "传输架构明确采用 IEPL 或 IPLC 专线（低风险优先并按综合评分降序）",
+    eliminationCriteriaText: "剔除暂未明确标示专线或仅使用普通中转接入的品牌。",
+    realDemandSummary: "跨境专线用户看重晚高峰抗抖动与线路透明度；推荐优先选已标示专线且稳健运营 2 年以上的品牌并先月付实测。",
   },
   {
     slug: "high-traffic",
-    title: "2027 大流量机场套餐推荐：≥ 300GB/月 高配档位单价榜",
+    title: "2027 大流量高速机场推荐：月配额 ≥300GB 高效单价榜",
     shortTitle: "≥300GB/月大流量",
-    description: "自动命中提供单月 ≥ 300GB 配额档位的品牌，按高配档位每 GB 边际成本排序。",
-    targetKeyword: "大流量机场",
-    coveredKeywords: ["大流量机场", "高配套餐", "流媒体解锁机场选购参考 2027", "高速机场推荐"],
-    filterCriteriaText: "至少包含 1 档 data_period === 'per_month' 且 data_gb ≥ 300 的月付套餐",
-    eliminationCriteriaText: "剔除最高月配额不足 300GB 的轻量品牌，确保 4K 流媒体与大型镜像拉取不会中途断流。",
-    realDemandSummary: "4K 流媒体（约 7.2GB/h）与高频开发者每月流量常突破 200GB，需关注大流量档的边际单 GB 降至 ¥0.13～¥0.18 的品牌。",
+    description: "汇总提供单月 ≥300GB 大流量档位的高速机场，按高配档位每 GB 边际成本排序。",
+    targetKeyword: "高速机场推荐",
+    coveredKeywords: ["大流量机场", "高速机场推荐", "高配套餐", "流媒体解锁机场推荐"],
+    filterCriteriaText: "至少包含 1 档按月重置且月流量 ≥ 300GB 的套餐方案",
+    eliminationCriteriaText: "剔除最高月配额不足 300GB 的轻量品牌，确保 4K 流媒体与大型镜像拉取不断流。",
+    realDemandSummary: "4K 流媒体与高频开发者每月消耗常突破 200GB，需重点关注大流量高配档的边际单 GB 成本。",
   },
   {
     slug: "trojan",
-    title: "2027 支持 Trojan 协议机场推荐：双协议与传统内核兼容清单",
+    title: "2027 Trojan 机场推荐：双协议稳定兼容与老设备适配清单",
     shortTitle: "Trojan 协议兼容",
-    description: "自动命中 protocols 包含 Trojan 的品牌，覆盖纯 Trojan 与 VLESS/Trojan 双协议栈选型。",
-    targetKeyword: "Trojan 专线机场推荐",
-    coveredKeywords: ["Trojan 专线机场推荐", "Clash 推荐 2027", "v2rayN 机场推荐 2027"],
-    filterCriteriaText: "brand.protocols.includes('Trojan')（按 parameter_index 降序）",
-    eliminationCriteriaText: "剔除仅支持单一 VLESS 或协议未公开的品牌，方便老版本代理工具或企业受限网络环境兼容。",
-    realDemandSummary: "部分旧款路由器固件、精简版客户端或特定 TLS 伪装环境下仍依赖 Trojan 协议，具备 VLESS/Trojan 双协议更稳妥。",
+    description: "汇总原生支持 Trojan 协议的靠谱机场，覆盖纯 Trojan 与 VLESS/Trojan 双协议栈选型。",
+    targetKeyword: "好用机场推荐",
+    coveredKeywords: ["Trojan 专线机场推荐", "好用机场推荐", "Clash 机场推荐 2027", "v2rayN 机场推荐 2027"],
+    filterCriteriaText: "公开协议栈明确支持 Trojan（按综合评分降序排列）",
+    eliminationCriteriaText: "剔除仅支持单一协议或暂未公开协议细节的品牌，方便老版本代理工具或路由器环境兼容。",
+    realDemandSummary: "部分路由器固件、精简客户端或特定 TLS 伪装环境下仍依赖 Trojan 协议，具备 VLESS/Trojan 双协议更稳妥。",
   },
   {
     slug: "veteran",
-    title: "2027 老牌稳定机场推荐：成立 ≥ 2 年运营存续标的审计",
+    title: "2027 老牌机场推荐：成立 ≥2 年稳定运营机场评测榜单",
     shortTitle: "老牌稳定（≥2年）",
-    description: "筛选在 2027 年已运营满 2 年及以上（成立年份 ≤ 2025）且参数公开的品牌，规避新站早期波动。",
+    description: "筛选至 2027 年已稳健运营满 2 年及以上（成立年份 ≤ 2025）且定价透明的靠谱老牌机场。",
     targetKeyword: "老牌机场推荐",
     coveredKeywords: ["稳定机场推荐", "老牌机场推荐", "靠谱机场推荐", "2027 机场推荐"],
-    filterCriteriaText: "established_year !== null 且 (2027 - established_year) >= 2（按存续年限与参数指数排序）",
-    eliminationCriteriaText: "剔除 2027 年新设站点（存续不足 1 年）及成立年份未公开的高风险标的。",
-    realDemandSummary: "长期持仓最怕运营存续过短带来的沉没风险，优先挑选 2022～2024 年设站、风险分 0～1 分的低风险序列。",
+    filterCriteriaText: "成立年份已明确披露且至 2027 年稳健运营满 2 年及以上（按存续年限与综合评分排序）",
+    eliminationCriteriaText: "剔除 2027 年新设站点（存续不足 1 年）及成立年份未公开的观察站点。",
+    realDemandSummary: "长期持仓最怕运营周期过短带来的沉没风险，优先挑选 2022～2024 年设站、风控评级为低风险的老牌队列。",
   },
   {
     slug: "backup",
-    title: "2027 备用机场搭配方案：主力年付 + 低门槛/不限时容灾组合",
+    title: "2027 备用机场推荐：主力专线 + 低门槛或按量容灾双持方案",
     shortTitle: "备用搭配与试错",
-    description: "自动筛选满足低月付试错（≤ ¥18）或自带一次性不限时流量包的品牌，给出“主备双持”仓位方案。",
+    description: "筛选支持低门槛月付（≤ ¥18）或自带一次性不限时流量包的机场，构建高可用主备双持组合。",
     targetKeyword: "备用梯子推荐",
-    coveredKeywords: ["备用梯子推荐", "便宜机场推荐", "不限时梯子", "机场推荐 2027"],
-    filterCriteriaText: "has_non_expiring === true 或 (min_monthly_price !== null && min_monthly_price <= 18)",
-    eliminationCriteriaText: "剔除既无低门槛试错、又无不限时包的高门槛纯月付/未知品牌。",
-    realDemandSummary: "任何单一机场均存在临时维护或地区波动概率，用 1 家低风险主力年付搭配 1 份不限时包或 ¥9.9～¥15 备用卡是最稳妥的持仓结构。",
+    coveredKeywords: ["备用梯子推荐", "备用机场推荐", "便宜机场推荐", "不限时梯子"],
+    filterCriteriaText: "支持一次性不限时流量包，或最低月付试错门槛 ≤ 18 元",
+    eliminationCriteriaText: "剔除既无低门槛试错、又无不限时流量包的较高门槛纯周期方案。",
+    realDemandSummary: "任何单一线路均可能出现临时维护或局部波动，用 1 家低风险主力年付搭配 1 份不限时包或低价备用卡是最稳妥的架构。",
   },
 ];
 
@@ -289,8 +289,8 @@ export interface IssueTopic {
 export const ISSUE_TOPICS: IssueTopic[] = [
   {
     slug: "per-year-vs-per-month-quota",
-    title: "年付套餐显示 70GB/年 与 60GB/月 如何区分避免误判",
-    summary: "核对整年总量（per_year）与按月重置（per_month）的配额重置周期差异。",
+    title: "年付套餐显示整年总量与按月重置如何区分避免误判",
+    summary: "核对整年固定总量与按月重置周期的配额差异，避免提前耗尽全年流量。",
     updatedAt: SITE.data_updated_at,
   },
   {
@@ -307,7 +307,7 @@ export const ISSUE_TOPICS: IssueTopic[] = [
   },
   {
     slug: "coupon-and-hash-url-check",
-    title: "官方带 Hash（#）推广链接跳转异常与优惠码大小写核对",
+    title: "官方带 Hash（#）链接跳转异常与优惠码大小写核对",
     summary: "确认浏览器未拦截 SPA Hash 路由参数，并在结算前核验区分大小写的公开优惠码。",
     updatedAt: SITE.data_updated_at,
   },
@@ -405,7 +405,7 @@ export function getBrandConflicts(brand: Brand, brandPlans: readonly Plan[]): st
   const couponNotePlan = brandPlans.find((p) => p.note && p.note.includes("券后"));
   if (couponNotePlan) {
     conflicts.push(
-      `公开年付标价为 ¥${couponNotePlan.price}/年（折合 ¥${couponNotePlan.monthly_equiv}/月），另有宣传口径提及“${couponNotePlan.note}”；本站 SSOT 账本统一按官网标价 ¥${couponNotePlan.price}/年入账，实际结算以结账页输入优惠码 ${brand.coupon_code ?? ""} 后为准。`
+      `公开年付标价为 ¥${couponNotePlan.price}/年（折合 ¥${couponNotePlan.monthly_equiv}/月），另有宣传口径提及“${couponNotePlan.note}”；本站统一按官网标价 ¥${couponNotePlan.price}/年核算，实际结算以结账页输入优惠码 ${brand.coupon_code ?? ""} 后为准。`
     );
   }
 
@@ -419,13 +419,13 @@ export function getBrandConflicts(brand: Brand, brandPlans: readonly Plan[]): st
   const rangePlan = brandPlans.find((p) => p.note && p.note.includes("30~50GB"));
   if (rangePlan) {
     conflicts.push(
-      `公开套餐流量为“30~50GB”浮动区间（不同活动批次或地区策略存在差异）；本账本严格取保守下限 30GB 计算单 GB 成本，若实际到账 50GB，单位成本将低于表内保守值。`
+      `公开套餐流量为“30~50GB”浮动区间（不同活动批次或地区策略存在差异）；本模型严格取保守下限 30GB 计算单 GB 成本，若实际到账 50GB，单位成本将低于表内保守值。`
     );
   }
 
   if (brand.disclosure_status === "undisclosed") {
     conflicts.push(
-      `当前仅收录官方直达入口，成立年份、月付起价、线路类型与协议细节均未公开，因此无法形成交叉校验口径。`
+      `当前仅收录官方直达入口，成立年份、月付起价、线路类型与协议细节均以官网实时页面为准。`
     );
   }
 

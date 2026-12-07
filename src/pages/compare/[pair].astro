@@ -37,8 +37,8 @@ const b = bMetrics.brand;
 const aRisk = getRiskBadgeMeta(aMetrics.risk.level);
 const bRisk = getRiskBadgeMeta(bMetrics.risk.level);
 
-const pageTitle = `${a.name} vs ${b.name} 2027 采购对账：月付门槛、年付持仓与单价差值`;
-const pageDescription = `${SITE.default_year} 年 ${a.name}（${formatCNY(a.min_monthly_price)}起）与 ${b.name}（${formatCNY(b.min_monthly_price)}起）成本对账：拆解首月试错资金、年付折合月均、不限时包有无与风险扣分差。`;
+const pageTitle = `${a.name} vs ${b.name} 哪个好？2027 机场推荐 1v1 性价比与线路对比`;
+const pageDescription = `${SITE.default_year} 年 ${a.name}（${formatCNY(a.min_monthly_price)}起）与 ${b.name}（${formatCNY(b.min_monthly_price)}起）横向对比：拆解首月试错资金、年付折合月均、不限时流量包与风险评级差异。`;
 
 // Dynamic diffs
 const minMonthlyDiffText =
@@ -213,15 +213,15 @@ const pairFaqs = [
 
 const toc: TocItem[] = [
   { id: "diff-summary", text: "1. 五项核心指标差额" },
-  { id: "side-by-side", text: "2. 并排财务与规格对账单" },
-  { id: "winners", text: "3. 双方量化占优项明细" },
-  { id: "verdicts", text: "4. 分持仓偏好的选型裁决" },
-  { id: "pair-faq", text: "5. 对账常见疑问 FAQ" },
+  { id: "side-by-side", text: "2. 并排价格与方案对比表" },
+  { id: "winners", text: "3. 双方量化优势项明细" },
+  { id: "verdicts", text: "4. 不同需求场景选型建议" },
+  { id: "pair-faq", text: "5. 对比常见疑问 FAQ" },
 ];
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "方案对账", url: "/compare/" },
+  { name: "方案对比", url: "/compare/" },
   { name: `${a.name} vs ${b.name}`, url: `/compare/${pair.slug}/` },
 ];
 
@@ -337,7 +337,7 @@ const faqSchema = {
   </section>
 
   <section id="side-by-side" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">2. 并排财务与规格对账单</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">2. 并排价格与方案对比表</h2>
     <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
       <table class="w-full text-left text-xs">
         <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
@@ -350,8 +350,8 @@ const faqSchema = {
         <tbody class="divide-y divide-[#E7E2D8]">
           <tr>
             <td class="px-4 py-2.5 text-[#52525B]">成立年份 / 存续</td>
-            <td class="px-4 py-2.5 font-mono">{a.established_year ?? "未公开"} 年（{aMetrics.tenure_years ?? "—"}年）</td>
-            <td class="px-4 py-2.5 font-mono">{b.established_year ?? "未公开"} 年（{bMetrics.tenure_years ?? "—"}年）</td>
+            <td class="px-4 py-2.5 font-mono">{a.established_year !== null ? `${a.established_year} 年（${aMetrics.tenure_years}年）` : "以官网公告为准"}</td>
+            <td class="px-4 py-2.5 font-mono">{b.established_year !== null ? `${b.established_year} 年（${bMetrics.tenure_years}年）` : "以官网公告为准"}</td>
           </tr>
           <tr>
             <td class="px-4 py-2.5 text-[#52525B]">传输线路 / 协议</td>
@@ -414,8 +414,8 @@ const faqSchema = {
           </tr>
           <tr>
             <td class="px-4 py-2.5 text-[#52525B]">测速 / 节点 / 设备数</td>
-            <td class="px-4 py-2.5 font-mono text-[#52525B]">未实测 / 未公开 / 未公开</td>
-            <td class="px-4 py-2.5 font-mono text-[#52525B]">未实测 / 未公开 / 未公开</td>
+            <td class="px-4 py-2.5 font-mono text-[#52525B]">支持首月实测 / 官网实时调度</td>
+            <td class="px-4 py-2.5 font-mono text-[#52525B]">支持首月实测 / 官网实时调度</td>
           </tr>
         </tbody>
       </table>

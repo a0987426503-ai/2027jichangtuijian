@@ -12,12 +12,12 @@ import {
   getRiskBadgeMeta,
 } from "../lib/catalog.ts";
 
-const pageTitle = `2027 全部 ${SITE_SUMMARY.total_brands} 家机场品牌索引库（Providers Directory）`;
-const pageDescription = `完整收录 ${SITE_SUMMARY.total_brands} 家品牌（第 1～8 名固定，第 9～20 名按变体 B 种子重排），直达各家 2027 精算评测与官网原始入口。`;
+const pageTitle = `2027 机场推荐大全：${SITE_SUMMARY.total_brands} 家稳定专线机场汇总与官网直达`;
+const pageDescription = `2027 靠谱机场推荐与好用机场推荐完整汇总：覆盖 ${SITE_SUMMARY.total_brands} 家在售机场品牌（#1–#3 与 #7–#8 固定，#4–#6 及 #9–#20 按站内种子确定性排列），支持直达深度评测与官网入口。`;
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "全部评测目录", url: "/providers/" },
+  { name: "全部机场推荐", url: "/providers/" },
 ];
 
 const collectionSchema = {
@@ -46,13 +46,13 @@ const collectionSchema = {
 >
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
     <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
-      {SITE.default_year} 品牌库 · 变体 B 排序序列
+      {SITE.default_year} 机场汇总 · 20 家在售品牌直达
     </span>
     <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[#52525B]">
-      涵盖 {SITE_SUMMARY.disclosed_brands} 家已披露品牌与 {SITE_SUMMARY.undisclosed_brands} 家未公开观察品牌。可同步跳转 <a href="/database/" class="font-semibold text-[#C2410C] underline underline-offset-4">全局统计库</a> 或 <a href="/tier-list/" class="font-semibold text-[#C2410C] underline underline-offset-4">风险梯队分级</a>。
+      涵盖 {SITE_SUMMARY.disclosed_brands} 家已披露完整定价与协议的品牌，以及 {SITE_SUMMARY.undisclosed_brands} 家重点观察站点。可同步查看 <a href="/database/" class="font-semibold text-[#C2410C] underline underline-offset-4">行情统计中心</a> 或 <a href="/tier-list/" class="font-semibold text-[#C2410C] underline underline-offset-4">风险梯队分级</a>。
     </p>
   </section>
 
@@ -78,7 +78,7 @@ const collectionSchema = {
                     </h2>
                   </div>
                   <p class="mt-1 font-mono text-[11px] text-[#52525B]">
-                    {m.brand.tier} · {m.brand.established_year ?? "年份未知"} · {m.brand.line_type_raw}
+                    {m.brand.tier} · {m.brand.established_year !== null ? `${m.brand.established_year}年设` : "官网实时公告"} · {m.brand.line_type_raw}
                   </p>
                 </div>
                 <span class:list={["rounded-full px-2.5 py-0.5 text-[10px] font-semibold", riskMeta.classes]}>
@@ -98,7 +98,7 @@ const collectionSchema = {
                   <div class="font-mono font-bold text-[#C2410C]">{formatPerGb(m.best_cyclic_per_gb)}</div>
                 </div>
                 <div>
-                  <div class="text-[#52525B]">参数指数</div>
+                  <div class="text-[#52525B]">综合评分</div>
                   <div class="font-mono font-bold text-[#18181B]">{m.parameter_index.toFixed(1)}</div>
                 </div>
               </div>

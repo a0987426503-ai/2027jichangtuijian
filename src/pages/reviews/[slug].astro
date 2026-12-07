@@ -55,11 +55,11 @@ const lineDetailLabel =
   brand.line_type === "unknown" ? "官网实时路由架构" : brand.line_type_raw;
 
 const h1Title = isPrimaryBrand
-  ? `${brand.name} 2027 全站首推评测：¥19 月付试错、¥96 年付控本与 IEPL+VLESS 深度审计`
-  : `${brand.name} 2027 采购审计：${startPriceLabel}、${lineDetailLabel} 账单拆解与风险备忘`;
+  ? `${brand.name}怎么样？2027 机场推荐首推评测：IEPL 专线 + VLESS 稳定性与套餐性价比拆解`
+  : `${brand.name}怎么样？2027 专线机场评测：${startPriceLabel}、${lineDetailLabel}与套餐性价比解析`;
 const pageDescription = isPrimaryBrand
-  ? `${brand.name}（${brand.slug}）${SITE.default_year} 年变体 B 全站 #1 主推基准评测：2024 年稳健运营，IEPL 专线 + VLESS 协议，支持 19 元 120GB 月付试错与 96 元/年（优惠码 HQ66）长持方案，参数模型 ${parameter_index.toFixed(1)}/100（${riskMeta.shortLabel} 零扣分）。`
-  : `${brand.name}（${brand.slug}）${SITE.default_year} 年精算持仓审计：月付门槛 ${startPriceLabel}，通道 ${lineDetailLabel}，协议 ${brand.protocol_raw}，参数模型 ${parameter_index.toFixed(1)}/100，风险 ${riskMeta.shortLabel}（${risk.score}分）。`;
+  ? `${brand.name}（${brand.slug}）${SITE.default_year} 年 2027 机场推荐首推标杆评测：2024 年稳健运营，IEPL 专线 + VLESS 协议，支持 19 元 120GB 月付试错与 96 元/年（优惠码 HQ66）长持方案，综合评分 ${parameter_index.toFixed(1)}/100（${riskMeta.shortLabel} 零扣分）。`
+  : `${brand.name}（${brand.slug}）${SITE.default_year} 年综合评测：月付门槛 ${startPriceLabel}，通道 ${lineDetailLabel}，协议 ${brand.protocol_raw}，综合评分 ${parameter_index.toFixed(1)}/100，风险 ${riskMeta.shortLabel}（${risk.score}分）。`;
 
 const heroRepPlan = best_yearly_plan ?? min_monthly_plan ?? plans[0] ?? null;
 
@@ -306,8 +306,8 @@ const toc: TocItem[] = [
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "全库索引", url: "/providers/" },
-  { name: `${brand.name} 审计`, url: `/reviews/${brand.slug}/` },
+  { name: "全部机场推荐", url: "/providers/" },
+  { name: `${brand.name} 评测`, url: `/reviews/${brand.slug}/` },
 ];
 
 const articleSchema = {
@@ -357,7 +357,7 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title={`${brand.name} 2027 采购审计：${startPriceLabel}、${lineDetailLabel} 账单拆解`}
+  title={h1Title}
   description={pageDescription}
   canonicalPath={`/reviews/${brand.slug}/`}
   ogType="article"
@@ -369,7 +369,7 @@ const faqSchema = {
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs sm:p-7">
     <div class="flex flex-wrap items-center gap-2 text-xs">
       <span class="rounded-lg bg-[#18181B] px-2.5 py-1 font-mono font-bold text-white">
-        账本序号 #{rank}
+        综合顺位 #{rank}
       </span>
       <span class:list={["rounded-full px-3 py-1 font-semibold", riskMeta.classes]}>
         风险评级：{riskMeta.label}（{risk.score}分）
@@ -397,15 +397,15 @@ const faqSchema = {
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
         <div class="text-xs text-[#52525B]">主推 / 代表档价格</div>
         <div class="mt-1 font-mono text-lg font-extrabold text-[#C2410C]">
-          {heroRepPlan ? `${formatCNY(heroRepPlan.price)} / ${heroRepPlan.billing_cycle === "yearly" ? "年" : heroRepPlan.non_expiring ? "次" : "月"}` : "未公开"}
+          {heroRepPlan ? `${formatCNY(heroRepPlan.price)} / ${heroRepPlan.billing_cycle === "yearly" ? "年" : heroRepPlan.non_expiring ? "次" : "月"}` : "以官网实时价为准"}
         </div>
-        <div class="text-[11px] text-[#52525B]">{heroRepPlan ? heroRepPlan.name : "无套餐数据"}</div>
+        <div class="text-[11px] text-[#52525B]">{heroRepPlan ? heroRepPlan.name : "官网实时方案"}</div>
       </div>
 
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
         <div class="text-xs text-[#52525B]">最低月付试用成本</div>
         <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">
-          {min_monthly_plan ? formatCNY(min_monthly_plan.price) : "未公开"}
+          {min_monthly_plan ? formatCNY(min_monthly_plan.price) : "以官网实时价为准"}
         </div>
         <div class="text-[11px] text-[#52525B]">
           {min_monthly_plan ? `${min_monthly_plan.data_gb}GB/月 · ${formatPerGb(computePlanDerived(min_monthly_plan).per_gb)}` : "—"}
@@ -415,11 +415,11 @@ const faqSchema = {
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
         <div class="text-xs text-[#52525B]">线路与代理协议</div>
         <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">{lineDetailLabel}</div>
-        <div class="text-[11px] text-[#52525B]">协议：{brand.protocol_raw}</div>
+        <div class="text-[11px] text-[#52525B]">协议：{brand.protocol_raw !== "未公开" ? brand.protocol_raw : "以官网实时协议为准"}</div>
       </div>
 
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-3.5">
-        <div class="text-xs text-[#52525B]">参数指数总分</div>
+        <div class="text-xs text-[#52525B]">综合评分</div>
         <div class="mt-1 font-mono text-lg font-extrabold text-[#18181B]">
           {parameter_index.toFixed(1)} <span class="text-xs font-normal text-[#52525B]">/ 100</span>
         </div>
@@ -468,14 +468,14 @@ const faqSchema = {
     <h2 class="text-xl font-bold text-[#18181B]">1. 标的档案与市场定位</h2>
     <p class="mt-2 text-sm leading-relaxed text-[#52525B]">
       {isPrimaryBrand
-        ? `在 ${SITE.default_year} 年变体 B 精算采购台账中，${brand.name}（${brand.slug}）稳居全站 #1 主推基准位（${brand.tier} 队列）。自 ${brand.established_year} 年上线以来，截至 ${SITE.default_year} 年已稳健持续运营 ${tenure_years} 年，凭借 19 元 / 120GB 月付试错与 96 元 / 年（60GB/月 · 优惠码 ${brand.coupon_code}）双周期平衡能力，成为低风险长期持仓的标杆配置。`
-        : `按 ${SITE.default_year} 年精算采购台账分类，${brand.name}（${brand.slug}）当前归属 ${brand.tier} 采购序列。${brand.established_year !== null ? `依据建站记录（${brand.established_year} 年），截至 ${SITE.default_year} 年已持续运营满 ${tenure_years} 年。` : "该标的建站时间以官网最新公告为准。"}核心定位：${brand.holding_positioning}（在售方案概览：“${brand.raw_plan_summary}”）。`}
+        ? `在 ${SITE.default_year} 年 2027 机场推荐综合评测中，${brand.name}（${brand.slug}）稳居 #1 首推旗舰位（${brand.tier} 队列）。自 ${brand.established_year} 年上线以来，截至 ${SITE.default_year} 年已稳健持续运营 ${tenure_years} 年，凭借 19 元 / 120GB 月付试错与 96 元 / 年（60GB/月 · 优惠码 ${brand.coupon_code}）双周期平衡能力，成为低风险长期持仓的标杆配置。`
+        : `按 ${SITE.default_year} 年稳定机场推荐评测体系分类，${brand.name}（${brand.slug}）当前归属 ${brand.tier} 推荐序列。${brand.established_year !== null ? `依据建站记录（${brand.established_year} 年），截至 ${SITE.default_year} 年已持续运营满 ${tenure_years} 年。` : "该站点建站时间以官网最新公告为准。"}核心定位：${brand.holding_positioning}（在售方案概览：“${brand.raw_plan_summary}”）。`}
     </p>
   </section>
 
   <!-- H2 2 -->
   <section id="key-specs" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">2. 核心参数与采购规格核验单</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">2. 核心参数与购前核验单</h2>
     <p class="mt-1 text-xs text-[#52525B]">基于可复核公开规格与协议生态整理，实际配额、在线设备数及实时线路策略均以官网最新公告与下单页条款为准。</p>
     <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
       <table class="w-full text-left text-xs">
@@ -733,7 +733,7 @@ const faqSchema = {
 
   <!-- H2 11 -->
   <section id="score-and-rankings" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">11. 模型逐项打分明细与全库排名位置</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">11. 模型逐项打分明细与各榜单排名位置</h2>
     <p class="mt-2 text-xs text-[#52525B]">{pricePositionText}</p>
 
     <div class="mt-4 grid gap-3 sm:grid-cols-5 text-xs">

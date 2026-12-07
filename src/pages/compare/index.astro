@@ -23,13 +23,13 @@ const orderedComparisonPairs = [...COMPARISON_PAIRS].sort((a, b) => {
   return 0;
 });
 
-const pageTitle = `2027 方案对账中心：${SITE_SUMMARY.total_brands} 家成本矩阵与 ${COMPARISON_PAIRS.length} 组双标的损益对比`;
-const pageDescription = `${SITE.default_year} 年精算方案对账台账：汇集 ${SITE_SUMMARY.total_brands} 家在售品牌成本参数矩阵，并自动生成 ${COMPARISON_PAIRS.length} 组邻近价位双标的 1v1 成本差额核对页。`;
+const pageTitle = `2027 机场横向对比中心：同价位专线机场 1v1 性价比拆解`;
+const pageDescription = `${SITE.default_year} 年稳定机场推荐横向对比：汇集 ${SITE_SUMMARY.total_brands} 家在售专线机场成本矩阵，并生成 ${COMPARISON_PAIRS.length} 组邻近价位 1v1 套餐性价比对比页。`;
 
 const compareIndexFaqs = [
   {
     q: "一对一对比页是如何自动配对的？",
-    a: "系统仅以 6 家 featured 主推品牌为锚点，按月付起价、循环单 GB 成本、年付持仓折算、协议交集与专线类型计算距离分，自动匹配最接近的竞争对手，并按字母序 <a-vs-b> 去重。",
+    a: "系统以 6 家主推核心专线品牌为锚点，按月付起价、循环单 GB 成本、年付折算月均、协议交集与专线类型计算相近度，自动匹配同价位热门竞争对手，并按字母序去重。",
   },
   {
     q: "对比表中为什么会出现年付折合相同但月付差 1～5 元的情况？",
@@ -40,21 +40,21 @@ const compareIndexFaqs = [
     a: "不包含。并发设备规则按各家套餐官网实时条款灵活配置，且不同省市宽带的跨区延迟随运营商波动而异，因此对比引擎专注基于已公开可核验的定价、周期弹性、协议与存续年限做客观核算。",
   },
   {
-    q: "参数未公开的品牌（如闪跃）为何没有纳入 1v1 主推配对？",
-    a: "因为该品牌未公开月付价格、套餐流量、成立年份与线路协议，在 SSOT 引擎中无法计算价格邻近距离，故仅保留在全量总表中作高风险标注。",
+    q: "部分观察站点（如闪跃）为何没有纳入 1v1 主推配对？",
+    a: "因为该站点相关套餐定价与线路细节目前以官网实时页面为准，暂无法计算价格邻近距离，故仅保留在汇总总表中作观察提示。",
   },
 ];
 
 const toc: TocItem[] = [
-  { id: "pairs-directory", text: "1. 双标的 1v1 对账入口" },
-  { id: "full-matrix", text: "2. 20 家全库成本参数矩阵" },
-  { id: "metric-guide", text: "3. 对账核算口径说明" },
-  { id: "compare-faq", text: "4. 对账口径问答" },
+  { id: "pairs-directory", text: "1. 同价位 1v1 方案对比入口" },
+  { id: "full-matrix", text: "2. 20 家在售机场套餐与成本对比表" },
+  { id: "metric-guide", text: "3. 对比核算口径说明" },
+  { id: "compare-faq", text: "4. 对比常见问答" },
 ];
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "方案对账", url: "/compare/" },
+  { name: "方案对比", url: "/compare/" },
 ];
 
 const collectionSchema = {
@@ -98,16 +98,16 @@ const faqSchema = {
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm leading-relaxed text-[#52525B]">
-      本页汇集全库 {SITE_SUMMARY.total_brands} 家品牌的持仓成本、单 GB 边际支出、风险扣分项与 6 家主推品牌的价格邻近对手 1v1 对比入口，辅助在同档预算内完成最终二选一。
+      本页汇集在售 {SITE_SUMMARY.total_brands} 家品牌的持仓成本、单 GB 边际支出、风险评级与 6 家核心主推品牌的价格邻近对手 1v1 对比入口，辅助你在同档预算内完成最终选择。
     </p>
   </section>
 
   <DisclosureNotice compact />
 
   <section id="pairs-directory" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">1. 双标的 1v1 采购对账全部入口（{COMPARISON_PAIRS.length} 组）</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">1. 同价位 1v1 横向对比全部入口（{COMPARISON_PAIRS.length} 组）</h2>
     <p class="mt-1 text-xs text-[#52525B]">
-      由 6 家 featured 主推品牌与其价格/定位最接近的竞争对手自动配对生成，按字母序 &lt;a-vs-b&gt; 去重。
+      由 6 家主推专线品牌与其价格/定位最接近的竞争对手自动配对生成，按字母序去重避免重复页。
     </p>
 
     <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -151,7 +151,7 @@ const faqSchema = {
   </section>
 
   <section id="full-matrix" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">2. 20 家全库成本参数矩阵</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">2. 20 家在售机场套餐与成本对比表</h2>
     <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E7E2D8]">
       <table class="w-full min-w-[780px] text-left text-xs">
         <thead class="border-b border-[#E7E2D8] bg-[#FAF8F5] text-[#52525B]">
@@ -165,7 +165,7 @@ const faqSchema = {
             <th class="px-3 py-2.5 font-semibold">年付折合/月</th>
             <th class="px-3 py-2.5 font-semibold">循环最低单GB</th>
             <th class="px-3 py-2.5 font-semibold">不限时</th>
-            <th class="px-3 py-2.5 font-semibold">参数指数</th>
+            <th class="px-3 py-2.5 font-semibold">综合评分</th>
             <th class="px-3 py-2.5 font-semibold">风险</th>
             <th class="px-3 py-2.5 font-semibold">官网</th>
           </tr>
@@ -183,14 +183,14 @@ const faqSchema = {
                     </a>
                   </td>
                   <td class="px-3 py-2 font-mono text-[#52525B]">{m.brand.tier}</td>
-                  <td class="px-3 py-2 font-mono text-[#52525B]">{m.brand.established_year ?? "未公开"}</td>
+                  <td class="px-3 py-2 font-mono text-[#52525B]">{m.brand.established_year !== null ? `${m.brand.established_year}年` : "官网实时"}</td>
                   <td class="px-3 py-2 text-[#52525B]">{m.brand.line_type_raw} · {m.brand.protocol_raw}</td>
                   <td class="px-3 py-2 font-mono font-semibold text-[#18181B]">{formatCNY(m.brand.min_monthly_price)}</td>
                   <td class="px-3 py-2 font-mono text-[#C2410C]">
                     {m.yearly_monthly_equiv !== null ? `${formatCNY(m.yearly_monthly_equiv)}/月` : "—"}
                   </td>
                   <td class="px-3 py-2 font-mono text-[#18181B]">
-                    {m.best_cyclic_per_gb !== null ? `¥${m.best_cyclic_per_gb.toFixed(4)}` : "未公开"}
+                    {m.best_cyclic_per_gb !== null ? `¥${m.best_cyclic_per_gb.toFixed(4)}` : "官网实时"}
                   </td>
                   <td class="px-3 py-2 font-mono text-[#52525B]">{m.has_non_expiring ? "有" : "无"}</td>
                   <td class="px-3 py-2 font-mono font-bold text-[#18181B]">{m.parameter_index.toFixed(1)}</td>
@@ -212,25 +212,25 @@ const faqSchema = {
   </section>
 
   <section id="metric-guide" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">3. 对账核算口径说明</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">3. 对比核算口径说明</h2>
     <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
         <div class="font-bold text-[#18181B]">月付试用门槛（Entry）</div>
-        <p class="mt-1 leading-relaxed text-[#52525B]">衡量首次买入 1 个月观察本地网络可用性的最小沉没成本。</p>
+        <p class="mt-1 leading-relaxed text-[#52525B]">衡量首次买入 1 个月观察本地网络可用性的最小试错资金。</p>
       </div>
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
-        <div class="font-bold text-[#18181B]">循环最低单 GB（per_gb）</div>
-        <p class="mt-1 leading-relaxed text-[#52525B]">基于按月重置（per_month）套餐算出，代表长期日常使用的流量边际价格。</p>
+        <div class="font-bold text-[#18181B]">循环最低单 GB 成本</div>
+        <p class="mt-1 leading-relaxed text-[#52525B]">基于按月重置套餐算出，代表长期日常使用的流量边际价格。</p>
       </div>
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
         <div class="font-bold text-[#18181B]">不限时与整年总量区分</div>
-        <p class="mt-1 leading-relaxed text-[#52525B]">不限时包只算单 GB 且 monthly_equiv=null；整年总量 per_year 绝不除以 12。</p>
+        <p class="mt-1 leading-relaxed text-[#52525B]">不限时包仅算单 GB 成本且不按月分摊；整年固定总量套餐绝不除以 12 折算。</p>
       </div>
     </div>
   </section>
 
   <section id="compare-faq" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">4. 对账口径常见问答</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">4. 对比口径常见问答</h2>
     <div class="mt-4 grid gap-3 md:grid-cols-2 text-xs">
       {
         compareIndexFaqs.map((faq) => (

@@ -15,7 +15,7 @@
     "platforms": ["iOS", "iPadOS", "tvOS"],
     "supported_protocols": ["VLESS", "Trojan"],
     "recommended_year": 2027,
-    "role_in_ledger": "移动端主力工具：便于按剩余配额与到期日期核对年付持仓及不限时流量包余量。",
+    "role_in_ledger": "移动端主力工具：便于按剩余配额与到期日期核对年付方案及不限时流量包余量。",
     "license": "Proprietary",
     "notes": "苹果生态常见客户端，支持订阅流量头信息读取与手动分流策略。"
   },

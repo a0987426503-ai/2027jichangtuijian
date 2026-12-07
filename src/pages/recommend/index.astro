@@ -8,8 +8,8 @@ import {
   getTopicFilteredBrands,
 } from "../../lib/catalog.ts";
 
-const pageTitle = `2027 场景化机场采购专题中心：8 大预算、协议与持仓配置方案`;
-const pageDescription = `基于 ${SITE.default_year} 年 SSOT 数据源自动筛选的 8 大场景专题：20 元以内月付、≤120 元年付、不限时流量包、IEPL/IPLC 专线、≥300GB 大流量、Trojan 协议、老牌稳定与备用搭配。`;
+const pageTitle = `2027 场景化机场推荐专题：8 大预算、专线与稳定选型方案`;
+const pageDescription = `2027 便宜机场推荐、年付机场推荐、专线机场推荐与老牌机场推荐八大场景专题：覆盖 20 元内月付、≤120 元年付、不限时流量包、IEPL/IPLC 专线、≥300GB 大流量与 Trojan 协议。`;
 
 const topicCards = RECOMMEND_TOPICS.map((topic) => ({
   topic,
@@ -18,7 +18,7 @@ const topicCards = RECOMMEND_TOPICS.map((topic) => ({
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "采购专题", url: "/recommend/" },
+  { name: "选型专题", url: "/recommend/" },
 ];
 
 const collectionSchema = {
@@ -43,7 +43,7 @@ const collectionSchema = {
 >
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs">
     <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
-      {SITE.default_year} 专题索引 · SSOT 动态规则筛选
+      {SITE.default_year} 专题索引 · 公开条件实时筛选
     </span>
     <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
       {pageTitle}

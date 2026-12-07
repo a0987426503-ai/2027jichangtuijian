@@ -21,7 +21,7 @@ const {
   currentSlug,
   relatedSlugs,
   topicSlugs,
-  title = "尚未敲定仓位？继续按 2027 预算与风险维度筛选",
+  title = "还没选定合适方案？按 2027 预算与线路场景继续筛选",
   class: className = "",
 } = Astro.props;
 
@@ -56,18 +56,18 @@ const resolvedTopics = topicSlugs
     <div>
       <h2 class="text-lg font-bold text-[#18181B]">{title}</h2>
       <p class="mt-1 text-xs text-[#52525B]">
-        基于 {SITE.default_year} 年 SSOT 数据源自动匹配主推标的与关联持仓备选，支持一键进入总表或一对一对比。
+        依据 {SITE.default_year} 年公开套餐数据自动匹配高性价比优选与关联备选，支持一键进入全部品牌或 1v1 对比。
       </p>
     </div>
     <div class="flex flex-wrap gap-2 text-xs font-semibold">
       <a href="/providers/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
-        全部品牌总表
+        全部机场汇总
       </a>
       <a href="/ranking/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
-        6 大精算榜单
+        6 大精选榜单
       </a>
       <a href="/compare/" class="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5 text-[#18181B] hover:border-[#C2410C] hover:text-[#C2410C]">
-        一对一对比中心
+        1v1 方案对比
       </a>
     </div>
   </div>
@@ -76,7 +76,7 @@ const resolvedTopics = topicSlugs
     <div class="rounded-2xl border border-[#C2410C]/35 bg-[#FFF7ED] p-4">
       <div class="flex items-center justify-between gap-2">
         <span class="rounded-full bg-[#C2410C] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-          主推基准 · #{primaryItem.rank}
+          主推优选 · #{primaryItem.rank}
         </span>
         <span class:list={["rounded-full px-2 py-0.5 text-[11px] font-semibold", getRiskBadgeMeta(primaryItem.risk.level).classes]}>
           {getRiskBadgeMeta(primaryItem.risk.level).shortLabel}
@@ -116,7 +116,7 @@ const resolvedTopics = topicSlugs
             <p class="mt-1 text-xs text-[#52525B]">{rel.brand.holding_positioning}</p>
             <div class="mt-3 flex flex-wrap gap-3 font-mono text-xs text-[#18181B]">
               <span>月付起：{formatCNY(rel.brand.min_monthly_price)}</span>
-              <span>参数指数：{rel.parameter_index.toFixed(1)}</span>
+              <span>综合评分：{rel.parameter_index.toFixed(1)}</span>
             </div>
             <div class="mt-3 flex items-center gap-2">
               <a

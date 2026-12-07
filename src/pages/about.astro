@@ -4,8 +4,8 @@ import DisclosureNotice from "../components/DisclosureNotice.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE, SITE_SUMMARY } from "../lib/catalog.ts";
 
-const pageTitle = `关于 ${SITE.site_name}（2027 变体 B：精算采购与长期持仓视角）`;
-const pageDescription = `介绍 ${SITE.site_name} 的 SSOT 单一数据源架构、不编造测速数据的诚实性原则与变体 B 精算评估定位。`;
+const pageTitle = `关于 ${SITE.site_name}：2027 稳定高速机场推荐与透明评测方法`;
+const pageDescription = `介绍 ${SITE.site_name} 的统一数据源架构、客观透明不编造跑分的评测原则与专线机场推荐方法论。`;
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
@@ -21,16 +21,16 @@ const breadcrumbs = [
 >
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-xs space-y-4">
     <span class="rounded-full bg-[#C2410C] px-3 py-1 text-xs font-semibold text-white">
-      {SITE.variant_id} · {SITE.persona_name}
+      {SITE.default_year} · {SITE.persona_name}
     </span>
     <h1 class="text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
     <p class="text-sm leading-relaxed text-[#52525B]">{SITE.persona_summary}</p>
 
     <div class="grid gap-4 sm:grid-cols-2 text-xs">
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
-        <h2 class="text-sm font-bold text-[#18181B]">一、SSOT 单一数据源原则</h2>
+        <h2 class="text-sm font-bold text-[#18181B]">一、单一数据源核验原则</h2>
         <p class="mt-1.5 leading-relaxed text-[#52525B]">
-          全站 {SITE_SUMMARY.total_brands} 家品牌与 {SITE_SUMMARY.total_plans} 档套餐均集中维护于 JSON 数据层，页面上的榜单名次、单 GB 折算、梯队统计与 1v1 对比差异均在构建期自动计算。
+          全站 {SITE_SUMMARY.total_brands} 家在售品牌与 {SITE_SUMMARY.total_plans} 档套餐均集中维护于结构化数据层，页面上的榜单名次、单 GB 折算、梯队统计与 1v1 对比差异均在构建期自动计算。
         </p>
       </div>
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">

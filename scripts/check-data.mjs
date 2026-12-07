@@ -117,25 +117,32 @@ function main() {
   assertNoNaN(comparisonPairs, "comparisonPairs");
   assertNoNaN(summary, "summary");
 
-  // 7. Verify pinned top-8 order and shuffled 9+ order
-  const expectedTop8 = [
-    "huanqiuti",
-    "dalaoyun",
-    "yunjixiexian",
-    "shenxingjiasu",
-    "liulianyuan",
-    "shandianshu",
-    "guangnianti",
-    "guangsuyun",
-  ];
-  const actualTop8 = metricsList.slice(0, 8).map((m) => m.brand.slug);
-  if (actualTop8.join(",") !== expectedTop8.join(",")) {
-    throw new Error(`Top 8 order mismatch: ${actualTop8.join(",")}`);
+  // 7. Verify fixed ranks 1-3 & 7-8, deterministic 4-6, and deterministic 9+ including guangnianti
+  const actualAllSlugs = metricsList.map((m) => m.brand.slug);
+  if (
+    actualAllSlugs[0] !== "huanqiuti" ||
+    actualAllSlugs[1] !== "dalaoyun" ||
+    actualAllSlugs[2] !== "yunjixiexian"
+  ) {
+    throw new Error(`Top 3 order mismatch: ${actualAllSlugs.slice(0, 3).join(",")}`);
+  }
+  const midSet = new Set(["shenxingjiasu", "liulianyuan", "shandianshu"]);
+  const actualMid = actualAllSlugs.slice(3, 6);
+  if (actualMid.length !== 3 || !actualMid.every((s) => midSet.has(s)) || new Set(actualMid).size !== 3) {
+    throw new Error(`Ranks 4-6 must be a permutation of shenxingjiasu/liulianyuan/shandianshu, got: ${actualMid.join(",")}`);
+  }
+  if (actualAllSlugs[6] !== "jilian" || actualAllSlugs[7] !== "guangsuyun") {
+    throw new Error(`Ranks 7-8 must be jilian,guangsuyun, got: ${actualAllSlugs.slice(6, 8).join(",")}`);
   }
 
-  const rawTail = brands.slice(8).map((b) => b.slug);
-  const actualTail = metricsList.slice(8).map((m) => m.brand.slug);
-  if (rawTail.join(",") === actualTail.join(",")) {
+  const tailSlugs = actualAllSlugs.slice(8);
+  if (!tailSlugs.includes("guangnianti")) {
+    throw new Error("guangnianti must be in rank 9+ pool");
+  }
+  const rawTail = brands
+    .filter((b) => !site.pinned_brand_slugs.includes(b.slug))
+    .map((b) => b.slug);
+  if (rawTail.join(",") === tailSlugs.join(",")) {
     throw new Error("Rank 9+ tail order failed to shuffle relative to raw input order");
   }
 
@@ -152,17 +159,17 @@ function main() {
   console.log(`梯队分布: ${JSON.stringify(summary.tier_distribution)}`);
   console.log(`风险分布: ${JSON.stringify(summary.risk_distribution)}`);
 
-  console.log("\n--- 前 8 名固定顺序 ---");
+  console.log("\n--- 第 1～8 名结构核验（1-3固定 / 4-6种子重排 / 7-8固定） ---");
   metricsList.slice(0, 8).forEach((m) => {
     console.log(
-      `#${m.rank} ${m.brand.name} (${m.brand.slug}) | 梯队: ${m.brand.tier} | 参数指数: ${m.parameter_index} | 风险: ${m.risk.level} (${m.risk.score})`
+      `#${m.rank} ${m.brand.name} (${m.brand.slug}) | 梯队: ${m.brand.tier} | 综合评分: ${m.parameter_index} | 风险: ${m.risk.level} (${m.risk.score})`
     );
   });
 
-  console.log(`\n--- 第 9 名起重排顺序 (seed: ${site.shuffle_seed}) ---`);
+  console.log(`\n--- 第 9 名起重排顺序（含光年梯，seed: ${site.shuffle_seed}） ---`);
   metricsList.slice(8).forEach((m) => {
     console.log(
-      `#${m.rank} ${m.brand.name} (${m.brand.slug}) | 梯队: ${m.brand.tier} | 参数指数: ${m.parameter_index} | 风险: ${m.risk.level} (${m.risk.score})`
+      `#${m.rank} ${m.brand.name} (${m.brand.slug}) | 梯队: ${m.brand.tier} | 综合评分: ${m.parameter_index} | 风险: ${m.risk.level} (${m.risk.score})`
     );
   });
 

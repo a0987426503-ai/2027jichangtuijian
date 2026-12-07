@@ -85,7 +85,7 @@ const detailMap: Record<
       "部分广告拦截扩展会改写或清除带 code= 的路由参数。",
     ],
     faqs: [
-      { q: "光速云、闪跃、快狸为什么没有显示优惠码？", a: "因为公开资料中该项为 null，本站绝不编造不存在的折扣码。" },
+      { q: "为什么部分品牌没有显示优惠码？", a: "官方当前暂未发布公开通用优惠码，结算金额请以官网下单页实时展示为准。" },
       { q: "下单时显示优惠码无效怎么办？", a: "核对是否适用于所选周期（部分优惠码仅限首次购买或特定周期），并向官网工单确认。" },
     ],
   },
@@ -101,7 +101,7 @@ const layers = [
 ];
 
 const slug = kind === "manual" ? post!.slug : issue!.slug;
-const pageTitle = kind === "manual" ? post!.title : `${issue!.title}（${SITE.default_year} 排障）`;
+const pageTitle = kind === "manual" ? post!.title : `${issue!.title}（${SITE.default_year} 排障指南）`;
 const pageDescription = kind === "manual" ? post!.summary : issue!.summary;
 const updatedAt = kind === "manual" ? post!.updated_at : issue!.updatedAt;
 
@@ -123,12 +123,11 @@ const breadcrumbs = [
 const manualToc: TocItem[] =
   kind === "manual"
     ? [
-        { id: "quick-conclusion", text: "1. 简短结论" },
-        { id: "deep-analysis", text: "2. 精算采购视角拆解" },
-        { id: "steps-and-layers", text: "3. 实操步骤与六层排查" },
-        { id: "related-brands", text: "4. 关联品牌参数与专题" },
-        { id: "common-pitfalls", text: "5. 常见坑与风控提醒" },
-        { id: "guide-faq", text: "6. FAQ 与参考来源" },
+        { id: "quick-conclusion", text: "1. 核心结论" },
+        { id: "deep-analysis", text: "2. 深度原理与实操拆解" },
+        { id: "steps-and-layers", text: "3. 实操步骤与六层排查对照" },
+        { id: "common-pitfalls", text: "4. 常见误区与风控提醒" },
+        { id: "guide-faq", text: "5. 常见问题 FAQ 与延伸阅读" },
       ]
     : [];
 
@@ -231,7 +230,7 @@ const faqSchema = {
             }
           </div>
           <p class="mt-4 text-xs text-[#52525B]">
-            参考来源：<a href="/guides/" class="text-[#C2410C] hover:underline">2027 指南与教程</a> · <a href="/methodology/" class="text-[#C2410C] hover:underline">SSOT 口径与方法论</a>
+            参考来源：<a href="/guides/" class="text-[#C2410C] hover:underline">2027 选型指南与教程</a> · <a href="/methodology/" class="text-[#C2410C] hover:underline">评分与风控方法论</a>
           </p>
         </section>
 

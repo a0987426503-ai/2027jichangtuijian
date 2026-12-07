@@ -59,11 +59,11 @@ const matchedGuide =
 const pageTitle =
   kind === "guide"
     ? tutorial!.title
-    : `${client!.name} 机场订阅推荐与配置指南（${SITE.default_year}）`;
+    : `${client!.name} 2027 下载与机场订阅配置教程：协议支持与兼容推荐`;
 const pageDescription =
   kind === "guide"
     ? tutorial!.summary
-    : `${client!.name} 支持 ${client!.platforms.join("/")} 平台与 ${client!.supported_protocols.join("/")} 协议，当前共匹配 ${profileCompatibleBrands.length} 家已披露品牌。`;
+    : `${client!.name} 支持 ${client!.platforms.join("/")} 平台与 ${client!.supported_protocols.join("/")} 协议，当前共匹配 ${profileCompatibleBrands.length} 家已披露支持该协议的稳定机场。`;
 
 const clientFaqs =
   kind === "guide"
@@ -129,12 +129,11 @@ const schemas = howToSchema ? [articleSchema, faqSchema, howToSchema] : [article
 const guideToc: TocItem[] =
   kind === "guide"
     ? [
-        { id: "quick-conclusion", text: "1. 简短结论" },
-        { id: "deep-analysis", text: "2. 精算采购视角拆解" },
-        { id: "steps-and-layers", text: "3. 实操步骤与六层排查" },
-        { id: "related-brands", text: "4. 关联品牌参数与专题" },
-        { id: "common-pitfalls", text: "5. 常见坑与风控提醒" },
-        { id: "guide-faq", text: "6. FAQ 与参考来源" },
+        { id: "quick-conclusion", text: "1. 核心结论" },
+        { id: "deep-analysis", text: "2. 深度原理与实操拆解" },
+        { id: "steps-and-layers", text: "3. 实操步骤与六层排查对照" },
+        { id: "common-pitfalls", text: "4. 常见误区与风控提醒" },
+        { id: "guide-faq", text: "5. 常见问题 FAQ 与延伸阅读" },
       ]
     : [];
 ---
@@ -243,7 +242,7 @@ const guideToc: TocItem[] =
             }
           </div>
           <p class="mt-4 text-xs text-[#52525B]">
-            参考来源：<a href="/database/" class="text-[#C2410C] hover:underline">SSOT 协议统计库</a> · <a href="/guides/" class="text-[#C2410C] hover:underline">2027 指南与教程中心</a>
+            参考来源：<a href="/database/" class="text-[#C2410C] hover:underline">2027 行情统计中心</a> · <a href="/guides/" class="text-[#C2410C] hover:underline">2027 选型指南与教程大全</a>
           </p>
         </section>
 

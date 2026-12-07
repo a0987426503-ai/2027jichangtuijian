@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { evaluateAllBrands } from "../src/lib/metrics.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,6 +93,30 @@ function checkJsonLdDates(node, pageRoute, errors) {
   }
 }
 
+function stripNonLdScripts(html) {
+  return html.replace(
+    /<script\b(?![^>]*type=["']application\/ld\+json["'])[^>]*>[\s\S]*?<\/script>/gi,
+    ""
+  );
+}
+
+function stripHtmlTags(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function countHanzi(text) {
+  return (text.match(/[\u4e00-\u9fff]/g) || []).length;
+}
+
 function main() {
   if (!fs.existsSync(DIST_DIR)) {
     console.error("[SEO-GATE FAIL] dist/ directory does not exist. Run astro build first.");
@@ -100,21 +125,69 @@ function main() {
 
   const site = readJson("src/data/site.json");
   const brands = readJson("src/data/brands.json");
+  const plans = readJson("src/data/plans.json");
+  const posts = readJson("src/data/posts.json");
+  const tutorials = readJson("src/data/tutorials.json");
+
   const domain = site.domain.replace(/\/$/, "");
+  const rootHost = new URL(domain).host;
   const brandBySlug = new Map(brands.map((b) => [b.slug, b]));
   const validAffiliateUrls = new Set(brands.map((b) => b.affiliate_url));
   const validCoupons = new Set(brands.map((b) => b.coupon_code).filter(Boolean));
+  const allBrandNames = brands.map((b) => b.name);
+  const allCouponsList = [...validCoupons];
 
   const errors = [];
   const allDistFiles = walkDir(DIST_DIR);
   const htmlFiles = allDistFiles.filter((f) => f.endsWith(".html"));
   const xmlFiles = allDistFiles.filter((f) => f.endsWith(".xml"));
 
-  // Global 2026 residue check across all dist HTML & XML files
+  // 0. Check no _redirects in public/ or dist/
+  for (const redirPath of [
+    path.join(ROOT_DIR, "public", "_redirects"),
+    path.join(DIST_DIR, "_redirects"),
+  ]) {
+    if (fs.existsSync(redirPath)) {
+      errors.push(`Forbidden _redirects file found: ${path.relative(ROOT_DIR, redirPath)}`);
+    }
+  }
+
+  // Global 2026 residue, code-word residue, ledger-jargon, and subdomain checks across dist HTML & XML
+  let residue2026Count = 0;
+  let codeWordCount = 0;
+  let ledgerJargonCount = 0;
+  let subdomainCount = 0;
+  let goRedirectCount = 0;
+
+  const codeWordRegex = /(未公开\s*\(null\)|not_tested|\bunknown\b|\bnull\b|\bundefined\b)/gi;
+  const ledgerJargonRegex = /(变体\s*B|台账|全库\s*\d+\s*家|规格名录|参数名录)/gi;
+  const subdomainRegex = new RegExp(`https?://[a-z0-9-]+\\.${rootHost.replace(/\./g, "\\.")}`, "gi");
+
   for (const file of [...htmlFiles, ...xmlFiles]) {
-    const content = fs.readFileSync(file, "utf8");
-    if (content.includes("2026")) {
-      errors.push(`Forbidden year "2026" residue found in ${path.relative(ROOT_DIR, file)}`);
+    const rawContent = fs.readFileSync(file, "utf8");
+    const relFile = path.relative(ROOT_DIR, file);
+    if (rawContent.includes("2026")) {
+      residue2026Count += (rawContent.match(/2026/g) || []).length;
+      errors.push(`Forbidden year "2026" residue found in ${relFile}`);
+    }
+
+    const inspectContent = file.endsWith(".html") ? stripNonLdScripts(rawContent) : rawContent;
+    const codeMatches = inspectContent.match(codeWordRegex);
+    if (codeMatches) {
+      codeWordCount += codeMatches.length;
+      errors.push(`Code-word residue (${[...new Set(codeMatches)].join(", ")}) found in ${relFile}`);
+    }
+
+    const jargonMatches = inspectContent.match(ledgerJargonRegex);
+    if (jargonMatches) {
+      ledgerJargonCount += jargonMatches.length;
+      errors.push(`Ledger jargon (${[...new Set(jargonMatches)].join(", ")}) found in ${relFile}`);
+    }
+
+    const subMatches = rawContent.match(subdomainRegex);
+    if (subMatches) {
+      subdomainCount += subMatches.length;
+      errors.push(`Forbidden site subdomain (${subMatches[0]}) found in ${relFile}`);
     }
   }
 
@@ -163,6 +236,108 @@ function main() {
     if (!robotsTxt.includes(expectedSitemapLine)) {
       errors.push(`dist/robots.txt must contain "${expectedSitemapLine}"`);
     }
+  }
+
+  // Verify 24 pure-value articles (JSON + rendered HTML body)
+  const allArticles = [
+    ...posts.map((p) => ({ kind: "post", channel: p.channel ?? "guides", ...p })),
+    ...tutorials.map((t) => ({ kind: "tutorial", channel: t.channel ?? "guides", ...t })),
+  ];
+  if (allArticles.length !== 24) {
+    errors.push(`Expected exactly 24 pure-value articles, found ${allArticles.length}`);
+  }
+
+  const articleReport = [];
+  for (const art of allArticles) {
+    const route = `/${art.channel}/${art.slug}/`;
+    const distFile = urlPathToDistFile(route);
+    if (!fs.existsSync(distFile)) {
+      errors.push(`Article route missing from dist/: ${route}`);
+      continue;
+    }
+    if (!sitemapRoutes.has(route)) {
+      errors.push(`Article route missing from dist/sitemap.xml: ${route}`);
+    }
+
+    const jsonText = [
+      art.title,
+      art.summary,
+      art.conclusion ?? "",
+      ...(art.sections ?? []).flatMap((s) => [s.heading, ...s.paragraphs]),
+      ...(art.steps ?? []),
+      ...(art.layers ?? []).flatMap((l) => [l.layer, l.check]),
+      ...(art.pitfalls ?? []),
+      ...(art.faqs ?? []).flatMap((f) => [f.q, f.a]),
+    ].join("\n");
+
+    const html = fs.readFileSync(distFile, "utf8");
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    let bodyHtml = mainMatch ? mainMatch[1] : html;
+    // Slice before DisclosureNotice / ConversionBox at the bottom of the article
+    const disclosureIdx = bodyHtml.indexOf('aria-label="中立性与数据口径披露"');
+    if (disclosureIdx !== -1) {
+      bodyHtml = bodyHtml.slice(0, disclosureIdx);
+    }
+    const bodyText = stripHtmlTags(bodyHtml);
+
+    const hanziCount = countHanzi(jsonText);
+    if (hanziCount < 1000) {
+      errors.push(`[${route}] Pure Hanzi count ${hanziCount} < 1000`);
+    }
+
+    const combinedCheckText = `${jsonText}\n${bodyText}`;
+    const hitBrands = allBrandNames.filter((name) => combinedCheckText.includes(name));
+    const hitCoupons = allCouponsList.filter((code) => combinedCheckText.includes(code));
+    const hitPrices = combinedCheckText.match(/¥\s*\d+|\d+\s*元(?!\/?小时)/g) || [];
+    const hitQuotas = combinedCheckText.match(/\d+\s*GB/gi) || [];
+
+    const violationCount = hitBrands.length + hitCoupons.length + hitPrices.length + hitQuotas.length;
+    if (violationCount > 0) {
+      errors.push(
+        `[${route}] Pure-value commercial red-line violation: brands=[${hitBrands.join(",")}] coupons=[${hitCoupons.join(",")}] prices=[${hitPrices.join(",")}] quotas=[${hitQuotas.join(",")}]`
+      );
+    }
+
+    articleReport.push({
+      channel: art.channel,
+      slug: art.slug,
+      route,
+      title: art.title,
+      hanzi: hanziCount,
+      violationCount,
+    });
+  }
+
+  // Verify ranking rules (1-3 fixed, 4-6 deterministic shuffle, 7-8 fixed, 9+ deterministic shuffle including guangnianti)
+  const evaluatedMetrics = evaluateAllBrands(brands, plans, site);
+  const evaluatedSlugs = evaluatedMetrics.map((m) => m.brand.slug);
+  if (
+    evaluatedSlugs[0] !== "huanqiuti" ||
+    evaluatedSlugs[1] !== "dalaoyun" ||
+    evaluatedSlugs[2] !== "yunjixiexian"
+  ) {
+    errors.push(`Ranking #1-3 must be huanqiuti, dalaoyun, yunjixiexian; got ${evaluatedSlugs.slice(0, 3).join(", ")}`);
+  }
+  const midSet = new Set(["shenxingjiasu", "liulianyuan", "shandianshu"]);
+  const midActual = evaluatedSlugs.slice(3, 6);
+  if (midActual.length !== 3 || !midActual.every((s) => midSet.has(s)) || new Set(midActual).size !== 3) {
+    errors.push(`Ranking #4-6 must be deterministic permutation of shenxingjiasu/liulianyuan/shandianshu`);
+  }
+  if (evaluatedSlugs[6] !== "jilian" || evaluatedSlugs[7] !== "guangsuyun") {
+    errors.push(`Ranking #7-8 must be jilian, guangsuyun; got ${evaluatedSlugs.slice(6, 8).join(", ")}`);
+  }
+  const guangniantiRank = evaluatedSlugs.indexOf("guangnianti") + 1;
+  if (guangniantiRank < 9) {
+    errors.push(`guangnianti must be in rank 9+ pool, currently rank #${guangniantiRank}`);
+  }
+
+  // Also verify homepage #brands-master-table renders exact same rank order without duplicates
+  const homeHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+  const renderedHomeSlugs = [...homeHtml.matchAll(/data-brand-row[^>]*data-slug="([^"]+)"/g)].map(
+    (m) => m[1]
+  );
+  if (renderedHomeSlugs.join(",") !== evaluatedSlugs.join(",")) {
+    errors.push(`Homepage master table slug order mismatch vs evaluateAllBrands`);
   }
 
   // Track duplicates & graph edges
@@ -262,6 +437,7 @@ function main() {
       }
 
       if (/\/go\//i.test(href)) {
+        goRedirectCount += 1;
         errors.push(`[${route}] Forbidden /go/ redirect link found: ${href}`);
       }
 
@@ -405,14 +581,19 @@ function main() {
     process.exit(1);
   }
 
-  console.log("=== Variant B SEO Gate 质检通过报告 ===");
+  const minArticleHanzi = Math.min(...articleReport.map((a) => a.hanzi));
+  console.log("=== 2027 机场推荐全站 SEO Gate 终检通过报告 ===");
+  console.log(`工作区目录: ${ROOT_DIR}`);
   console.log(`站点域名: ${domain} | 默认年份: ${site.default_year} | 数据日期: ${site.data_updated_at}`);
   console.log(`HTML 总页数: ${htmlFiles.length} (可索引: ${indexableRoutes.size}, noindex: ${htmlFiles.length - indexableRoutes.size})`);
-  console.log(`Sitemap 数量: 1 个 (sitemap.xml) | Sitemap 收录 URL: ${sitemapRoutes.size} 条 (100% 覆盖可索引页)`);
+  console.log(`Sitemap 数量: 1 个 (sitemap.xml) | Sitemap 收录 URL: ${sitemapRoutes.size} 条 (100% 覆盖可索引页及 24 篇干货)`);
+  console.log(`纯干货文章核验: ${articleReport.length} 篇 (最低纯汉字 ${minArticleHanzi} 字 >= 1000, 正文品牌/价格/流量档位/优惠码违规=0)`);
+  console.log(`排名规则核验: #1-3 [${evaluatedMetrics.slice(0, 3).map((m) => m.brand.name).join(" -> ")}] | #4-6 [${evaluatedMetrics.slice(3, 6).map((m) => m.brand.name).join(" -> ")}] | #7-8 [${evaluatedMetrics.slice(6, 8).map((m) => m.brand.name).join(" -> ")}] | 光年梯=#${guangniantiRank}`);
   console.log(`推广外链核验: ${checkedAffiliateLinks} 处 (逐字符匹配 affiliate_url + target="_blank" + rel 4属性 + 0个 /go/)`);
   console.log(`JSON-LD 校验: ${checkedJsonLdBlocks} 块 (全部可解析 + 0个 AggregateRating + dateModified >= datePublished)`);
   console.log(`对比页去重: ${comparePairs.size} 组 (<a-vs-b> 字母序且无反向重复)`);
-  console.log(`可达性与年份: 最大点击深度 ${maxDepth} 跳 (<= 3) | 全量扫描 0 处 "2026" 残留`);
+  console.log(`纯净度计数: 2026=${residue2026Count} | 代码词(null/unknown/not_tested/undefined)=${codeWordCount} | 台账生硬词=${ledgerJargonCount} | 子域名=${subdomainCount} | /go/跳转=${goRedirectCount}`);
+  console.log(`可达性与深度: 最大点击深度 ${maxDepth} 跳 (<= 3)`);
   console.log("[PASS] SEO-GATE ALL CHECKS PASSED (exit 0).");
 }
 

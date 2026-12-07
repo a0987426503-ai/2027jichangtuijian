@@ -42,7 +42,7 @@ function getBrandScenarioReason(m: BrandMetrics): string {
     }
     case "non-expiring": {
       const p = m.best_non_expiring_plan;
-      return `提供一次性不限时流量包（¥${p?.price ?? "—"}/${p?.data_gb ?? "—"}GB 起），折算每 GB ¥${m.best_non_expiring_per_gb?.toFixed(4) ?? "—"}（monthly_equiv 为 null），适合二线备灾冗余。`;
+      return `提供一次性不限时流量包（¥${p?.price ?? "—"}/${p?.data_gb ?? "—"}GB 起），折算每 GB ¥${m.best_non_expiring_per_gb?.toFixed(4) ?? "—"}（一次性结清不按月摊销），适合二线备灾冗余。`;
     }
     case "iepl":
       return `公开标注传输架构为 ${m.brand.line_type_raw}，搭配 ${m.brand.protocol_raw} 协议，参数指数 ${m.parameter_index.toFixed(1)} 分，风险评级 ${m.risk.level.toUpperCase()}。`;
@@ -104,7 +104,7 @@ const adjacentTopics = [
 const topicFaqs = [
   {
     q: `${SITE.default_year} 年「${topic.shortTitle}」专题是如何筛选出这 ${matchedBrands.length} 家的？`,
-    a: `本页严格按 SSOT 公式实时过滤：${topic.filterCriteriaText}。任何未达到条件或关键参数未公开的品牌均自动淘汰，不作人工加塞。`,
+    a: `本页严格按公开规则自动筛选：${topic.filterCriteriaText}。任何未达到条件或关键数据暂缺的站点均自动排除，不作人工加塞。`,
   },
   {
     q: `这 ${matchedBrands.length} 家品牌是否已经做过晚高峰测速验证？`,
@@ -130,7 +130,7 @@ const toc: TocItem[] = [
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
-  { name: "采购专题", url: "/recommend/" },
+  { name: "选型专题", url: "/recommend/" },
   { name: topic.shortTitle, url: `/recommend/${topic.slug}/` },
 ];
 
@@ -196,7 +196,7 @@ const faqSchema = {
     <p class="mt-2 text-sm leading-relaxed text-[#52525B]">{topic.description}</p>
 
     <div class="mt-4 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 text-xs">
-      <div class="font-bold text-[#9A3412]">入选筛选条件（{SITE.default_year} SSOT 自动执行）：</div>
+      <div class="font-bold text-[#9A3412]">入选筛选条件（{SITE.default_year} 公开规则自动匹配）：</div>
       <div class="mt-1 font-mono text-[#18181B]">{topic.filterCriteriaText}</div>
       <div class="mt-2 flex flex-wrap gap-1.5">
         {
@@ -246,7 +246,7 @@ const faqSchema = {
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="rounded-lg bg-[#18181B] px-2 py-0.5 font-mono text-xs font-bold text-white">
-                      入选 #{idx + 1}（全库 #{m.rank}）
+                      入选 #{idx + 1}（综合顺位 #{m.rank}）
                     </span>
                     <h3 class="text-base font-bold text-[#18181B]">
                       <a href={`/reviews/${m.brand.slug}/`} class="hover:text-[#C2410C]">

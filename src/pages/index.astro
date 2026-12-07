@@ -18,8 +18,8 @@ import {
 } from "../lib/catalog.ts";
 import { computePlanDerived, pinPrimaryFeaturedFirst } from "../lib/metrics.ts";
 
-const pageTitle = `2027 机场推荐账本：${SITE_SUMMARY.total_brands} 家专线机场单 GB 成本、年付持仓与避坑精算`;
-const pageDescription = `2027 机场推荐、稳定机场推荐、便宜机场推荐与专线机场推荐精算台账：基于 SSOT 数据源动态核算 ${SITE_SUMMARY.total_brands} 家在售品牌、${SITE_SUMMARY.total_plans} 档套餐的月付门槛、年付折合单价、不限时流量包与风险扣分。`;
+const pageTitle = `2027 机场推荐：稳定高速 IEPL 专线机场排行、套餐性价比与防坑选型指南`;
+const pageDescription = `2027 机场推荐、稳定机场推荐、高速机场推荐与专线机场推荐实用指南：客观拆解 ${SITE_SUMMARY.total_brands} 家在售专线机场与 ${SITE_SUMMARY.total_plans} 档套餐的月付试错门槛、年付折合单价、不限时流量包与运营存续年限。`;
 
 const featuredMetrics = getFeaturedBrandMetrics();
 
@@ -70,34 +70,34 @@ const highRiskPool = BRAND_METRICS.filter((m) => m.risk.level === "high");
 
 const homeFaqs = [
   {
-    q: `${SITE.default_year} 年检索稳定机场推荐时，为何本账本拒绝给延迟跑分？`,
-    a: "家庭宽带运营商与跨省路由波动会导致单一跑分截图失真。本账本坚持客观可核验原则，不做主观延迟跑分，仅依据标价、单位流量边际成本、协议栈与存续年数计算 0–100 参数指数。",
+    q: `${SITE.default_year} 年检索稳定机场推荐时，为何本站拒绝给延迟跑分？`,
+    a: "家庭宽带运营商与跨省路由波动会导致单一跑分截图失真。本站坚持客观可核验原则，不做主观延迟跑分，仅依据标价、单位流量边际成本、协议栈与存续年数计算 0–100 综合评分。",
   },
   {
-    q: "便宜机场推荐队列中，89～96 元年付和 70GB/年整年总量有什么核算区别？",
-    a: "按月重置（per_month）年付如 96 元/年（60GB/月）全年可用 720GB，单价约 ¥0.1333/GB；而 99～109 元标注 70GB/年属于整年总量（per_year），全年合计仅 70GB，计算单价时绝不除以 12。",
+    q: "便宜机场推荐队列中，年付按月重置和整年固定总量有什么核算区别？",
+    a: "按月重置年付如 96 元/年（60GB/月）全年可用 720GB，单价约 ¥0.1333/GB；而 99～109 元标注 70GB/年属于整年固定总量，全年合计仅 70GB，计算单价时绝不除以 12。",
   },
   {
     q: "什么时候买一次性不限时流量包才算真正省钱？",
-    a: "全库 6 款不限时包单价集中在 ¥1.33～¥1.46/GB，约为循环年付的 10 倍。只有当你每月有效用量不足 6GB、或需要将其作为主力年付之外的二线备灾冗余时，才具备账面合理性。",
+    a: "在售 6 款不限时包单价集中在 ¥1.33～¥1.46/GB，约为循环年付的 10 倍。只有当你每月有效用量不足 6GB、或需要将其作为主力年付之外的二线备灾冗余时，才具备成本合理性。",
   },
   {
-    q: "本账本的直达按钮带 #/?code= 参数，会经过 /go/ 跳转吗？",
+    q: "本站的直达按钮带 #/?code= 参数，会经过 /go/ 跳转吗？",
     a: "不会。全站所有直达按钮均通过 AffiliateLink 组件输出服务商原始 URL，100% 保留 # Hash、推广码与大小写，绝不使用 /go/ 或 302 中转。",
   },
   {
-    q: "面对 2027 年新成立或核心参数未公开的品牌该怎么控仓？",
-    a: "2027 新设站因运营未满 1 年在风控模型中自动记 +2 分提醒，参数未公开标的直接划为高风险（≥4 分）。建议一律先走最低月付档观察一周，切勿首日直接买年付。",
+    q: "面对 2027 年新成立或部分参数尚未公开的机场该怎么控制风险？",
+    a: "2027 新设站因运营未满 1 年在风控模型中自动记 +2 分提醒，核心参数待核验的站点直接划为高风险（≥4 分）。建议一律先走最低月付档观察一周，切勿首日直接买年付。",
   },
   {
     q: "专线机场推荐里支持 VLESS 与 Trojan 的客户端在 2027 年怎么选？",
-    a: "全库 18 家支持 VLESS、3 家支持 Trojan（含双协议），桌面优先 Clash Verge Rev（Mihomo 内核）或 v2rayN，iOS 优先 Shadowrocket 或 Stash，跨端统一配置可选 sing-box。",
+    a: "目前在售品牌中 18 家支持 VLESS、3 家支持 Trojan（含双协议），桌面优先 Clash Verge Rev（Mihomo 内核）或 v2rayN，iOS 优先 Shadowrocket 或 Stash，跨端统一配置可选 sing-box。",
   },
 ];
 
 const itemListSchema = {
   "@type": "ItemList",
-  name: `${SITE.default_year} 变体 B 主推持仓队列`,
+  name: `${SITE.default_year} 稳定高速专线机场推荐优选队列`,
   numberOfItems: featuredMetrics.length,
   itemListElement: featuredMetrics.map((m, idx) => ({
     "@type": "ListItem",
@@ -133,16 +133,16 @@ const faqSchema = {
       <div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="rounded-full bg-[#C2410C] px-3 py-1 font-semibold text-white">
-            {SITE.default_year} 精算采购账本 · {SITE.persona_name}
+            {SITE.default_year} 机场推荐指南 · {SITE.persona_name}
           </span>
-          <span class="font-mono text-[#52525B]">口径更新：{SITE.data_updated_at}</span>
+          <span class="font-mono text-[#52525B]">核验更新：{SITE.data_updated_at}</span>
         </div>
 
         <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#18181B] sm:text-3xl">
           {pageTitle}
         </h1>
         <p class="mt-2.5 text-sm leading-relaxed text-[#52525B]">
-          围绕 <strong>2027 机场推荐</strong>、<strong>稳定机场推荐</strong>、<strong>便宜机场推荐</strong>与<strong>专线机场推荐</strong>四类真实采购决策，本账本不靠主观测速截图吸睛，而是把 {SITE_SUMMARY.total_brands} 家品牌、{SITE_SUMMARY.total_plans} 档套餐拆解为可审计的试错成本、单 GB 边际价格、周期结构与披露风控分值。
+          围绕 <strong>2027 机场推荐</strong>、<strong>稳定机场推荐</strong>、<strong>高速机场推荐</strong>与<strong>专线机场推荐</strong>四类真实选型需求，本站拒绝主观跑分，将 {SITE_SUMMARY.total_brands} 家品牌与 {SITE_SUMMARY.total_plans} 档套餐拆解为可核验的试错门槛、单 GB 边际成本、周期结构与运营存续风控评级。
         </p>
       </div>
 
@@ -224,12 +224,12 @@ const faqSchema = {
       <div>
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="rounded-full bg-[#C2410C] px-2.5 py-0.5 font-semibold text-white">
-            主推账单速览 · TOP 3
+            2027 热门稳定机场 · TOP 3
           </span>
           <a href="/providers/" class="text-[#FED7AA] hover:underline">全部 {SITE_SUMMARY.total_brands} 家 →</a>
         </div>
         <h2 class="mt-3 text-lg font-bold tracking-tight">
-          {SITE.default_year} 低风险 IEPL 持仓基准票据
+          {SITE.default_year} 低风险 IEPL 专线机场推荐标杆
         </h2>
         <p class="mt-1 text-xs text-zinc-400">
           均具备 2024 年存续记录、公开优惠码与 96 元/年（60GB/月）特惠锁仓档。
@@ -267,23 +267,23 @@ const faqSchema = {
       </div>
 
       <div class="mt-4 flex items-center justify-between border-t border-zinc-800 pt-3 text-xs text-zinc-400">
-        <span>#1 首推基准：环球梯（券 HQ66）</span>
+        <span>#1 首推旗舰：环球梯（优惠码 HQ66）</span>
         <a href="#featured-ledger-deck" class="font-semibold text-[#FED7AA] hover:underline">
-          展开主推 6 家完整账单 ↓
+          展开主推 6 家套餐明细 ↓
         </a>
       </div>
     </aside>
   </section>
 
-  <!-- 紧凑型单行 SSOT 台账参数条（取代传统 4 宫格统计卡） -->
+  <!-- 紧凑型单行统计条 -->
   <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E2D8] bg-white px-5 py-3 text-xs text-[#52525B]">
-    <span>在库基数：<strong class="font-mono text-[#18181B]">{SITE_SUMMARY.total_brands} 家 / {SITE_SUMMARY.total_plans} 档</strong>（已披露 {SITE_SUMMARY.disclosed_brands} 家）</span>
+    <span>收录基数：<strong class="font-mono text-[#18181B]">{SITE_SUMMARY.total_brands} 家 / {SITE_SUMMARY.total_plans} 档</strong>（已披露 {SITE_SUMMARY.disclosed_brands} 家）</span>
     <span>月付起价：<strong class="font-mono text-[#C2410C]">{formatCNY(SITE_SUMMARY.lowest_monthly_price)}～{formatCNY(SITE_SUMMARY.max_min_monthly_price)}</strong>（中位 {formatCNY(SITE_SUMMARY.median_min_monthly_price)}）</span>
     <span>IEPL/IPLC 占比：<strong class="font-mono text-[#18181B]">{SITE_SUMMARY.iepl_iplc_count}/{SITE_SUMMARY.total_brands} ({SITE_SUMMARY.iepl_iplc_ratio_pct}%)</strong></span>
     <span>风险梯队：<strong class="font-mono text-[#18181B]">低{SITE_SUMMARY.risk_distribution.low} / 中{SITE_SUMMARY.risk_distribution.medium} / 高{SITE_SUMMARY.risk_distribution.high}</strong></span>
   </div>
 
-  <FeaturedBanner limit={6} heading="2027 主推基准台账（6 家低风险 IEPL 持仓标的）" />
+  <FeaturedBanner limit={6} heading="2027 稳定高速机场推荐榜（6 家低风险 IEPL 专线优选）" />
 
   <DisclosureNotice />
 
@@ -291,13 +291,13 @@ const faqSchema = {
   <section id="featured-ledger-deck" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="text-xl font-bold text-[#18181B]">一、主推队列采购台账：6 家基准标的逐笔核算</h2>
+        <h2 class="text-xl font-bold text-[#18181B]">一、2027 高性价比专线机场推荐：6 家核心主力深度核算</h2>
         <p class="mt-1 text-xs text-[#52525B]">
-          按精算双栏卡片逐家呈现成立年数、全档折算单价、买方优势与诚实性约束（核验日期：{SITE.data_updated_at}）。
+          按双栏卡片逐家呈现成立年数、全档折算单价、核心优势与客观核验口径（核验日期：{SITE.data_updated_at}）。
         </p>
       </div>
       <a href="/compare/" class="text-xs font-semibold text-[#C2410C] underline underline-offset-4">
-        进入 1v1 成本对账 →
+        进入 1v1 方案对比 →
       </a>
     </div>
 
@@ -313,7 +313,7 @@ const faqSchema = {
                   <div>
                     <div class="flex items-center gap-2">
                       <span class="rounded-lg bg-[#18181B] px-2 py-0.5 font-mono text-xs font-bold text-white">#{m.rank}</span>
-                      <h3 class="text-base font-bold text-[#18181B]">{brand.name} · 持仓核算单</h3>
+                      <h3 class="text-base font-bold text-[#18181B]">{brand.name} · 套餐与性价比核算</h3>
                     </div>
                     <p class="mt-1 text-xs text-[#52525B]">
                       {brand.established_year} 年设（存续 {m.tenure_years} 年） · {brand.line_type_raw} · {brand.protocol_raw}
@@ -357,7 +357,7 @@ const faqSchema = {
 
               <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E2D8] pt-3 text-xs">
                 <span class="font-mono text-[#52525B]">
-                  优惠码：{brand.coupon_code ? <strong class="text-[#C2410C]">{brand.coupon_code}</strong> : "以官网实时价为准"} · {brand.slug === "huanqiuti" ? "全站 #1 首推基准" : "支持首月试错验证"}
+                  优惠码：{brand.coupon_code ? <strong class="text-[#C2410C]">{brand.coupon_code}</strong> : "以官网实时价为准"} · {brand.slug === "huanqiuti" ? "2027 首推旗舰" : "支持首月试错验证"}
                 </span>
                 <div class="flex items-center gap-2">
                   <a href={`/reviews/${brand.slug}/`} class="rounded-xl border border-[#E7E2D8] bg-white px-3 py-1.5 font-semibold text-[#18181B] hover:border-[#18181B]">
@@ -373,13 +373,13 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- H2 #2：全库成本矩阵与套餐流水 -->
+  <!-- H2 #2：20 家在售机场套餐价格与单 GB 成本总览 -->
   <section id="all-specs-table" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-[#18181B]">二、20 家在售全库成本矩阵与 57 档套餐流水（默认总榜顺序）</h2>
+        <h2 class="text-xl font-bold text-[#18181B]">二、20 家在售机场套餐价格与单 GB 成本总览（综合推荐序列）</h2>
         <p class="mt-1 text-xs text-[#52525B]">
-          默认总榜严格锁定第 1～8 名（环球梯→光速云），第 9～20 名按固定种子 <code class="font-mono">{SITE.shuffle_seed}</code> 确定性重排；各维度专项榜单在下方独立计算，互不串改默认总榜顺序。
+          默认序列第 1～3 名（环球梯、大佬云、云界线）与第 7～8 名（极连云、光速云）固定，第 4～6 名（神行加速、榴莲云、闪电鼠）及第 9～20 名（含光年梯）按固定种子 <code class="font-mono">{SITE.shuffle_seed}</code> 确定性排列。
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
@@ -404,8 +404,8 @@ const faqSchema = {
         <label class="flex items-center gap-1.5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] px-3 py-1.5">
           <span class="text-[#52525B]">排序口径</span>
           <select id="sort-brands" class="bg-transparent font-semibold text-[#18181B] focus:outline-none">
-            <option value="rank">默认总榜顺序（1～8固定+9～20重排）</option>
-            <option value="score">参数指数降序</option>
+            <option value="rank">综合推荐顺序（默认序列）</option>
+            <option value="score">综合评分降序</option>
             <option value="monthly">月付起价升序</option>
             <option value="pergb">循环单GB升序</option>
           </select>
@@ -425,7 +425,7 @@ const faqSchema = {
             <th class="px-3 py-2.5 font-semibold">年付月均</th>
             <th class="px-3 py-2.5 font-semibold">循环单GB</th>
             <th class="px-3 py-2.5 font-semibold">不限时包</th>
-            <th class="px-3 py-2.5 font-semibold">参数指数</th>
+            <th class="px-3 py-2.5 font-semibold">综合评分</th>
             <th class="px-3 py-2.5 font-semibold">风控</th>
             <th class="px-3 py-2.5 font-semibold">直达</th>
           </tr>
@@ -459,7 +459,7 @@ const faqSchema = {
                       </span>
                     )}
                   </td>
-                  <td class="px-3 py-2.5 font-mono text-[#52525B]">{m.brand.established_year ?? "未公开"}</td>
+                  <td class="px-3 py-2.5 font-mono text-[#52525B]">{m.brand.established_year !== null ? `${m.brand.established_year}年` : "官网公告"}</td>
                   <td class="px-3 py-2.5 text-[#52525B]">{m.brand.line_type_raw} · {m.brand.protocol_raw}</td>
                   <td class="px-3 py-2.5 font-mono font-semibold text-[#18181B]">{formatCNY(m.brand.min_monthly_price)}</td>
                   <td class="px-3 py-2.5 font-mono text-[#C2410C]">
@@ -467,7 +467,7 @@ const faqSchema = {
                     {m.has_per_year_cap && <span class="block text-[10px] text-amber-700">整年总量</span>}
                   </td>
                   <td class="px-3 py-2.5 font-mono text-[#18181B]">
-                    {m.best_cyclic_per_gb !== null ? `¥${m.best_cyclic_per_gb.toFixed(4)}` : "未公开"}
+                    {m.best_cyclic_per_gb !== null ? `¥${m.best_cyclic_per_gb.toFixed(4)}` : "官网实时"}
                   </td>
                   <td class="px-3 py-2.5 font-mono text-[#52525B]">
                     {m.best_non_expiring_plan ? `¥${m.best_non_expiring_plan.price}/${m.best_non_expiring_plan.data_gb}GB` : "无"}
@@ -491,7 +491,7 @@ const faqSchema = {
 
     <details class="mt-4 rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
       <summary class="cursor-pointer text-sm font-bold text-[#18181B]">
-        展开全部 {PLANS.length} 档套餐计费流水（含 monthly_equiv 与 per_gb 核验口径）
+        展开全部 {PLANS.length} 档套餐计费明细（含折合月费与单 GB 成本）
       </summary>
       <div class="mt-3 overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white">
         <table class="w-full min-w-[760px] text-left text-xs">
@@ -502,8 +502,8 @@ const faqSchema = {
               <th class="px-3 py-2 font-semibold">周期</th>
               <th class="px-3 py-2 font-semibold">标价</th>
               <th class="px-3 py-2 font-semibold">配额与口径</th>
-              <th class="px-3 py-2 font-semibold">monthly_equiv</th>
-              <th class="px-3 py-2 font-semibold">per_gb</th>
+              <th class="px-3 py-2 font-semibold">折合月费</th>
+              <th class="px-3 py-2 font-semibold">单 GB 成本</th>
               <th class="px-3 py-2 font-semibold">备注</th>
             </tr>
           </thead>
@@ -538,13 +538,13 @@ const faqSchema = {
     </details>
   </section>
 
-  <!-- H2 #3：6 维精算排行切面 -->
+  <!-- H2 #3：六大维度机场推荐排行 -->
   <section id="six-leaderboards" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="text-xl font-bold text-[#18181B]">三、6 维精算排行切面（剔除主观跑分）</h2>
+        <h2 class="text-xl font-bold text-[#18181B]">三、六大维度机场推荐排行（拒绝主观跑分）</h2>
         <p class="mt-1 text-xs text-[#52525B]">
-          覆盖参数指数、月均折算、流量单价、试用成本、运营年限与大流量单价，完整榜单请进 <a href="/ranking/" class="font-semibold text-[#C2410C] underline underline-offset-4">排行中心</a>。
+          覆盖综合评分、年付月均、流量单价、低门槛试错、老牌运营年限与大流量高速档位，完整榜单请进 <a href="/ranking/" class="font-semibold text-[#C2410C] underline underline-offset-4">排行榜中心</a>。
         </p>
       </div>
       <a href="/ranking/" class="rounded-xl bg-[#18181B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#C2410C]">
@@ -583,11 +583,11 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- H2 #4：风险折价审计与最高分模型实算 -->
+  <!-- H2 #4：风险梯队评估与标杆模型拆解 -->
   <section id="risk-tiers-and-example" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="text-xl font-bold text-[#18181B]">四、风险折价审计与最高分模型实算</h2>
+        <h2 class="text-xl font-bold text-[#18181B]">四、风险梯队评估与标杆评分拆解</h2>
         <p class="mt-1 text-xs text-[#52525B]">
           按 0-1 分（低风险）、2-3 分（中风险）、≥4 分（高风险）划分持仓安全边际；完整公式见 <a href="/methodology/" class="font-semibold text-[#C2410C] underline underline-offset-4">计分方法论</a>。
         </p>
@@ -640,7 +640,7 @@ const faqSchema = {
         <div class="mt-5 rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[#18181B]">
-              模型满分锚点实算：{highestScoreBrand.brand.name}（当前全库第一 · {highestScoreBrand.parameter_index.toFixed(1)} / 100）
+              模型满分锚点拆解：{highestScoreBrand.brand.name}（2027 首推第 1 位 · {highestScoreBrand.parameter_index.toFixed(1)} / 100）
             </h3>
             <a href={`/reviews/${highestScoreBrand.brand.slug}/`} class="text-xs font-semibold text-[#C2410C] underline underline-offset-4">
               调阅完整审计页 →
@@ -669,35 +669,35 @@ const faqSchema = {
     }
   </section>
 
-  <!-- H2 #5：计费口径词典、下单前验单清单与 2027 采购问答 -->
+  <!-- H2 #5：选型核心口径、下单前必查清单与 2027 采购问答 -->
   <section id="concepts-checklist-faq" class="scroll-mt-20 rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">五、计费口径词典、下单前验单流水与 2027 采购问答</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">五、选型核心口径、下单前必查清单与 2027 采购问答</h2>
 
     <div class="mt-4 grid gap-4 md:grid-cols-2 text-xs">
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
-        <h3 class="text-sm font-bold text-[#18181B]">四项计费口径备忘</h3>
+        <h3 class="text-sm font-bold text-[#18181B]">四项选型计费口径备忘</h3>
         <dl class="mt-2.5 space-y-2">
           <div>
-            <dt class="font-bold text-[#18181B]">1）首月验证成本（Trial Cost）</dt>
-            <dd class="text-[#52525B]">不以年付最低价代替试错成本，先看 ¥9.9～¥24 买一个月需花多少沉没资金。</dd>
+            <dt class="font-bold text-[#18181B]">1）首月试错门槛（Trial Cost）</dt>
+            <dd class="text-[#52525B]">不以年付最低价代替试错成本，先看 ¥9.9～¥24 买一个月需花多少验证资金。</dd>
           </div>
           <div>
             <dt class="font-bold text-[#18181B]">2）月均现金流摊提</dt>
-            <dd class="text-[#52525B]">仅用于周期性按月/按年套餐折算月度现金流占用；一次性不限时流量包不按月分摊。</dd>
+            <dd class="text-[#52525B]">仅用于周期性按月/按年套餐折算月度开销；一次性不限时流量包不按月分摊。</dd>
           </div>
           <div>
             <dt class="font-bold text-[#18181B]">3）整年总量口径辨析</dt>
-            <dd class="text-[#52525B]">灵动云 99 元与暮光加速 109 元年付均为全年共 70GB，账本直接按总价/70 计算单 GB 成本。</dd>
+            <dd class="text-[#52525B]">部分年付 99～109 元套餐标注 70GB/年（全年总计 70GB），评测直接按总价/70 计算单 GB 成本。</dd>
           </div>
           <div>
-            <dt class="font-bold text-[#18181B]">4）区间保守入账</dt>
-            <dd class="text-[#52525B]">快狸公开区间为 30~50GB，模型统一取下限 30GB 核算单 GB 成本，避免高估实际配额。</dd>
+            <dt class="font-bold text-[#18181B]">4）区间保守核算</dt>
+            <dd class="text-[#52525B]">个别品牌公开区间为 30~50GB，模型统一取下限 30GB 核算单 GB 成本，避免高估实际配额。</dd>
           </div>
         </dl>
       </div>
 
       <div class="rounded-2xl border border-[#E7E2D8] bg-[#FAF8F5] p-4">
-        <h3 class="text-sm font-bold text-[#18181B]">下单前 5 步验单流水</h3>
+        <h3 class="text-sm font-bold text-[#18181B]">下单前 5 步验单流程</h3>
         <ol class="mt-2.5 list-decimal space-y-2 pl-4 text-[#52525B]">
           <li><strong class="text-[#18181B]">核对周期文字</strong>：看清结账页写的是每月定期重置还是全年一次性总量。</li>
           <li><strong class="text-[#18181B]">核验客户端内核</strong>：2027 推荐先备好 Clash Verge Rev（Mihomo）、Shadowrocket 或 v2rayN。</li>

@@ -4,8 +4,8 @@ import DisclosureNotice from "../../components/DisclosureNotice.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { GUIDE_POSTS, GUIDE_TUTORIALS, SITE } from "../../lib/catalog.ts";
 
-const pageTitle = `2027 机场采购指南、场景长文与实操教程库`;
-const pageDescription = `汇集 ${SITE.default_year} 年 IPLC/IEPL 专线对比、ChatGPT/AI 访问、流媒体解锁、不限时流量包 vs 包月、年付成本精算与客户端教程共 ${GUIDE_POSTS.length + GUIDE_TUTORIALS.length} 篇。`;
+const pageTitle = `2027 机场推荐选型指南与进阶分流教程大全（纯干货实战）`;
+const pageDescription = `汇集 ${SITE.default_year} 年 IPLC/IEPL 专线解析、ChatGPT 与 AI 工具分流、流媒体解锁、按量 vs 包月对比、年付防坑与进阶路由调优共 ${GUIDE_POSTS.length + GUIDE_TUTORIALS.length} 篇纯干货指南。`;
 
 const breadcrumbs = [
   { name: "首页", url: "/" },
@@ -33,14 +33,14 @@ const collectionSchema = {
     </span>
     <h1 class="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl">{pageTitle}</h1>
     <p class="mt-2 text-sm text-[#52525B]">
-      围绕精算采购与长期持仓视角撰写，同步覆盖 <a href="/clients/" class="font-semibold text-[#C2410C] underline underline-offset-4">客户端绑定指南</a> 与 <a href="/issues/" class="font-semibold text-[#C2410C] underline underline-offset-4">高频排障手册</a>。
+      聚焦真实场景与技术原理拆解，同步覆盖 <a href="/clients/" class="font-semibold text-[#C2410C] underline underline-offset-4">客户端配置教程</a> 与 <a href="/issues/" class="font-semibold text-[#C2410C] underline underline-offset-4">高频排障手册</a>。
     </p>
   </section>
 
   <DisclosureNotice compact />
 
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">一、选购与场景专题长文（{GUIDE_POSTS.length} 篇）</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">一、机场选购与专线原理指南（{GUIDE_POSTS.length} 篇）</h2>
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       {
         GUIDE_POSTS.map((post) => (
@@ -69,7 +69,7 @@ const collectionSchema = {
   </section>
 
   <section class="rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-6">
-    <h2 class="text-xl font-bold text-[#18181B]">二、桌面与移动端基础配置教程（{GUIDE_TUTORIALS.length} 篇）</h2>
+    <h2 class="text-xl font-bold text-[#18181B]">二、进阶分流与多设备网关教程（{GUIDE_TUTORIALS.length} 篇）</h2>
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       {
         GUIDE_TUTORIALS.map((t) => (

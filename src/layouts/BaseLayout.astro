@@ -34,21 +34,21 @@ const featuredBrands = getFeaturedBrandMetrics();
 
 const quickChannels = [
   { label: "首页总览", href: "/" },
-  { label: `${SITE.default_year} 精选`, href: "/ranking/" },
+  { label: `${SITE.default_year} 榜单`, href: "/ranking/" },
   { label: "方案对比", href: "/compare/" },
-  { label: "全库索引", href: "/providers/" },
+  { label: "品牌索引", href: "/providers/" },
 ];
 
 const drawerSections = [
   {
-    heading: "精算榜单与索引",
+    heading: "核心榜单与索引",
     links: [
       { label: "首页总览", href: "/" },
       { label: `${SITE.default_year} 精选榜单`, href: "/ranking/" },
-      { label: "全库品牌索引", href: "/providers/" },
+      { label: "全部机场索引", href: "/providers/" },
       { label: "风险梯队分级", href: "/tier-list/" },
-      { label: "SSOT 数据统计库", href: "/database/" },
-      { label: "1v1 方案对比中心", href: "/compare/" },
+      { label: "行情统计中心", href: "/database/" },
+      { label: "1v1 方案对比", href: "/compare/" },
     ],
   },
   {
@@ -68,11 +68,11 @@ const drawerSections = [
   {
     heading: "指南、工具与合规",
     links: [
-      { label: "采购指南与教程", href: "/guides/" },
-      { label: `${SITE.default_year} 客户端适配`, href: "/clients/" },
+      { label: "选型指南与教程", href: "/guides/" },
+      { label: `${SITE.default_year} 客户端教程`, href: "/clients/" },
       { label: "常见问题排障", href: "/issues/" },
       { label: "评分与风控方法论", href: "/methodology/" },
-      { label: "关于本站（变体 B）", href: "/about/" },
+      { label: "关于本站", href: "/about/" },
       { label: "免责声明", href: "/disclaimer/" },
       { label: "更新日志", href: "/changelog/" },
       { label: "站内高级搜索", href: "/search/" },
@@ -329,17 +329,17 @@ const drawerSections = [
           </div>
 
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#18181B]">核心分类</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#18181B]">核心导航</h3>
             <ul class="mt-3 space-y-2 text-xs">
-              <li><a href="/ranking/" class="hover:text-[#C2410C]">6 大精算榜单</a></li>
+              <li><a href="/ranking/" class="hover:text-[#C2410C]">2027 精选机场榜单</a></li>
               <li><a href="/tier-list/" class="hover:text-[#C2410C]">风险梯队分级（Tier List）</a></li>
-              <li><a href="/providers/" class="hover:text-[#C2410C]">全部 20 家评测总表</a></li>
-              <li><a href="/database/" class="hover:text-[#C2410C]">SSOT 全局统计库</a></li>
-              <li><a href="/compare/" class="hover:text-[#C2410C]">一对一成本对比</a></li>
-              <li><a href="/recommend/" class="hover:text-[#C2410C]">2027 采购专题（8大场景）</a></li>
-              <li><a href="/guides/" class="hover:text-[#C2410C]">采购指南与教程</a></li>
-              <li><a href="/clients/" class="hover:text-[#C2410C]">2027 客户端兼容列表</a></li>
-              <li><a href="/issues/" class="hover:text-[#C2410C]">常见问题排障</a></li>
+              <li><a href="/providers/" class="hover:text-[#C2410C]">20 家在售机场评测汇总</a></li>
+              <li><a href="/database/" class="hover:text-[#C2410C]">行情数据统计中心</a></li>
+              <li><a href="/compare/" class="hover:text-[#C2410C]">一对一方案对比</a></li>
+              <li><a href="/recommend/" class="hover:text-[#C2410C]">2027 场景选型专题（8大类）</a></li>
+              <li><a href="/guides/" class="hover:text-[#C2410C]">纯干货选型与分流指南</a></li>
+              <li><a href="/clients/" class="hover:text-[#C2410C]">2027 客户端配置教程</a></li>
+              <li><a href="/issues/" class="hover:text-[#C2410C]">常见问题排障手册</a></li>
             </ul>
           </div>
 
@@ -365,8 +365,8 @@ const drawerSections = [
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#18181B]">信任与合规页面</h3>
             <ul class="mt-3 space-y-2 text-xs">
               <li><a href="/methodology/" class="hover:text-[#C2410C]">评分与风控方法论</a></li>
-              <li><a href="/about/" class="hover:text-[#C2410C]">关于本站（变体 B）</a></li>
-              <li><a href="/disclaimer/" class="hover:text-[#C2410C]">免责声明与口径约束</a></li>
+              <li><a href="/about/" class="hover:text-[#C2410C]">关于本站与评测原则</a></li>
+              <li><a href="/disclaimer/" class="hover:text-[#C2410C]">免责声明与核验规范</a></li>
               <li><a href="/changelog/" class="hover:text-[#C2410C]">2027 数据更新日志</a></li>
               <li><a href="/feed.xml" class="hover:text-[#C2410C]">RSS 订阅（feed.xml）</a></li>
             </ul>
@@ -374,8 +374,8 @@ const drawerSections = [
         </div>
 
         <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E7E2D8] pt-6 text-xs text-[#52525B]">
-          <p>© {SITE.default_year} {SITE.site_name} · 本站不提供服务，仅整理公开信息。</p>
-          <p class="font-mono">SSOT 版本：{SITE.data_updated_at}</p>
+          <p>© {SITE.default_year} {SITE.site_name} · 本站不提供代理服务，仅整理公开评测信息。</p>
+          <p class="font-mono">数据核验日期：{SITE.data_updated_at}</p>
         </div>
       </div>
     </footer>
